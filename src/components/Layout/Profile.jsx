@@ -18,6 +18,7 @@ import {
 } from "@/features/users/userApi";
 import { useLazyVerifyCertificateQuery, useGetMyCertificatesQuery } from "@/features/certificate/certificateApi";
 import { setCredentials, clearCredentials } from "@/features/auth/authSlice";
+import { useLogoutMutation } from "@/features/auth/authApi";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,6 +40,7 @@ import { ProjectsSection } from "@/components/PROFILE/ProjectsSection";
 import { ContributionsSection } from "@/components/PROFILE/ContributionsSection";
 import { SectionCard } from "@/components/PROFILE/SectionCard";
 import { findContributorByGithub, parseContributionInfo } from "@/lib/public-content";
+import { toSafeHref } from "@/lib/hackathon";
 import contributorsData from "@/data/contributors.json";
 
 const defaultAvatar = "/assets/avatar/default-avatar.png";
@@ -118,6 +120,7 @@ export default function Profile({ user, isOwnProfile }) {
   const dispatch = useDispatch();
   const router = useRouter();
   const token = useSelector((state) => state.auth.token);
+  const [logout] = useLogoutMutation();
   const [updateUser, { isLoading: isUpdating, isSuccess: isUpdateSuccess, isError: isUpdateError, reset: resetUpdate }] = useUpdateUserMutation();
   const [userImageUpload, { isLoading: isImageUploading, isSuccess: isImageSuccess, isError: isImageError, error: uploadError, reset: resetImage }] = useUserImageUploadMutation();
   const [requestJobPipelineProfile, { isLoading: isRequestingJobPipeline, isSuccess: isJobPipelineSuccess, isError: isJobPipelineError, error: jobPipelineError, reset: resetJobPipeline }] = useRequestJobPipelineProfileMutation();
@@ -334,7 +337,13 @@ export default function Profile({ user, isOwnProfile }) {
     }
   }, [isUpdateSuccess, isUpdateError, isImageSuccess, isImageError, isJobPipelineSuccess, isJobPipelineError, resetUpdate, resetImage, resetJobPipeline]);
 
-  const handleLogout = () => {
+  // ⚠️ THIS MUST REACH THE SERVER, NOT JUST REDUX. Clearing local state alone
+  // left the refresh token in the database and both cookies in the browser, so
+  // the session stayed valid for up to 7 days after the user pressed "log out".
+  // The call can fail — no refresh cookie, expired session, offline — and that
+  // must NOT stop the local sign-out, so the result is ignored deliberately.
+  const handleLogout = async () => {
+    await logout().unwrap().catch(() => {});
     dispatch(clearCredentials());
     router.push("/");
   };
@@ -1368,13 +1377,16 @@ export default function Profile({ user, isOwnProfile }) {
                                 ))}
                               </div>
                             )}
-                            {(project.repoUrl || project.liveUrl) && (
+                            {/* ⚠️ `toSafeHref` AT THE RENDER SITE. The server
+                                rejects a bad NEW value; a bad STORED one must
+                                not reach `href`. */}
+                            {(toSafeHref(project.repoUrl) || toSafeHref(project.liveUrl)) && (
                               <div className="mt-3 flex gap-2">
-                                {project.repoUrl && (
-                                  <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-primary hover:underline">Repository</a>
+                                {toSafeHref(project.repoUrl) && (
+                                  <a href={toSafeHref(project.repoUrl)} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-primary hover:underline">Repository</a>
                                 )}
-                                {project.liveUrl && (
-                                  <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-primary hover:underline">Live Demo</a>
+                                {toSafeHref(project.liveUrl) && (
+                                  <a href={toSafeHref(project.liveUrl)} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-primary hover:underline">Live Demo</a>
                                 )}
                               </div>
                             )}
