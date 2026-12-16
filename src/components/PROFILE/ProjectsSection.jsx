@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ExternalLink, FolderGit2 } from "lucide-react";
+import { toSafeHref } from "@/lib/hackathon";
 import { GithubIcon } from "./BrandIcons";
 import { EmptyState, SectionCard } from "./SectionCard";
 
@@ -34,9 +35,9 @@ export function ProjectsSection({ projects }) {
                 ))}
               </ul>
               <div className="mt-auto flex items-center gap-2 pt-5">
-                {project.repoUrl && (
+                {toSafeHref(project.repoUrl) && (
                   <Link
-                    href={project.repoUrl}
+                    href={toSafeHref(project.repoUrl)}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-foreground transition-colors hover:bg-muted"
                   >
                     <GithubIcon className="size-3.5" aria-hidden="true" />
@@ -44,9 +45,9 @@ export function ProjectsSection({ projects }) {
                     <span className="sr-only">for {project.name}</span>
                   </Link>
                 )}
-                {project.liveUrl && (
+                {toSafeHref(project.liveUrl) && (
                   <Link
-                    href={project.liveUrl}
+                    href={toSafeHref(project.liveUrl)}
                     className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90"
                   >
                     <ExternalLink className="size-3.5" aria-hidden="true" />

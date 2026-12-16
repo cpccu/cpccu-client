@@ -5,14 +5,17 @@ import Link from "next/link";
 import { BadgeCheck, BriefcaseBusiness, Edit3, Globe, GraduationCap, IdCard, LogOut, Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
 import { getDisplayRole, isOfficialRole, roleIcon } from "@/lib/roles";
+import { toSafeHref } from "@/lib/hackathon";
 
 const defaultAvatar = "/assets/avatar/default-avatar.png";
 
 export function ProfileHero({ member, isOwner, editMode, onEditToggle, jobPipelineStatus, onJobPipelineOpen, onJobPipelineRemove, isRequestingJobPipeline, isRemovingJobPipeline, onLogout, avatarUrl, onImageUploadClick }) {
+  // ⚠️ `toSafeHref` AT THE RENDER SITE: a stored `javascript:` value must never
+  // become an `href`. `mailto:` is built here and is not affected.
   const socials = [
-    { label: "GitHub", href: member.github, icon: GithubIcon },
-    { label: "LinkedIn", href: member.linkedin, icon: LinkedinIcon },
-    { label: "Portfolio", href: member.portfolio, icon: Globe },
+    { label: "GitHub", href: toSafeHref(member.github), icon: GithubIcon },
+    { label: "LinkedIn", href: toSafeHref(member.linkedin), icon: LinkedinIcon },
+    { label: "Portfolio", href: toSafeHref(member.portfolio), icon: Globe },
     { label: "Email", href: member.email ? `mailto:${member.email}` : undefined, icon: Mail },
   ].filter((s) => Boolean(s.href));
 
