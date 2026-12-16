@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { ArrowRight, Loader2, Lock, User } from "lucide-react";
 import AuthShell from "@/components/LOGINSIGNUP/AuthShell";
 import InputBox from "@/components/LOGINSIGNUP/InputBox";
@@ -140,27 +141,39 @@ export default function Login() {
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <InputBox
-          type="text"
-          title="Email or Student ID"
-          id="userMail"
-          placeholder="Email or Student ID"
-          icon={User}
-          maxLength={254}
-          data={email}
-          setData={setEmail}
-          autoComplete="username"
-        />
-        <InputBox
-          type="password"
-          title="Password"
-          id="userPass"
-          placeholder="Password"
-          icon={Lock}
-          data={password}
-          setData={setPassword}
-          autoComplete="current-password"
-        />
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, delay: 0.04 }}
+        >
+          <InputBox
+            type="text"
+            title="Email or Student ID"
+            id="userMail"
+            placeholder="Email or Student ID"
+            icon={User}
+            maxLength={254}
+            data={email}
+            setData={setEmail}
+            autoComplete="username"
+          />
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, delay: 0.09 }}
+        >
+          <InputBox
+            type="password"
+            title="Password"
+            id="userPass"
+            placeholder="Password"
+            icon={Lock}
+            data={password}
+            setData={setPassword}
+            autoComplete="current-password"
+          />
+        </motion.div>
 
         <div className="flex items-center justify-end py-0.5">
           <button
@@ -175,26 +188,31 @@ export default function Login() {
           </button>
         </div>
 
-        <button
+        <motion.button
           type="submit"
           disabled={isLoading}
-          className="group mt-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0B63F6] text-sm font-semibold text-white shadow-lg shadow-[#0B63F6]/25 transition hover:bg-[#0952D0] hover:shadow-xl hover:shadow-[#0B63F6]/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0B63F6]/30 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+          whileTap={{ scale: 0.985 }}
+          className="group relative mt-1 inline-flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#0B63F6] text-sm font-semibold text-white shadow-lg shadow-[#0B63F6]/25 transition hover:bg-[#0952D0] hover:shadow-xl hover:shadow-[#0B63F6]/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0B63F6]/30 disabled:cursor-not-allowed disabled:opacity-70"
         >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+          />
           {isLoading ? (
-            <>
+            <span className="relative inline-flex items-center gap-2">
               <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
               Signing in...
-            </>
+            </span>
           ) : (
-            <>
+            <span className="relative inline-flex items-center gap-2">
               Sign In
               <ArrowRight
                 aria-hidden="true"
                 className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
               />
-            </>
+            </span>
           )}
-        </button>
+        </motion.button>
       </form>
 
       <p className="mt-6 text-center text-sm text-[#475569]">

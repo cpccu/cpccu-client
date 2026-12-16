@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   Hash,
@@ -167,19 +168,30 @@ export default function Signup() {
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
-        <InputBox
-          type="text"
-          title="Full Name"
-          id="userName"
-          placeholder="Enter your full name"
-          icon={User}
-          maxLength={100}
-          data={fullName}
-          setData={setFullName}
-          autoComplete="name"
-        />
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.03 }}
+        >
+          <InputBox
+            type="text"
+            title="Full Name"
+            id="userName"
+            placeholder="Enter your full name"
+            icon={User}
+            maxLength={100}
+            data={fullName}
+            setData={setFullName}
+            autoComplete="name"
+          />
+        </motion.div>
 
-        <div className="flex flex-col gap-1.5">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.07 }}
+          className="flex flex-col gap-1.5"
+        >
           <InputBox
             type="email"
             title="Email"
@@ -193,14 +205,27 @@ export default function Signup() {
             invalid={Boolean(emailFieldError)}
             onBlur={handleEmailBlur}
           />
-          {emailFieldError && (
-            <p role="alert" className="text-xs font-semibold text-red-600">
-              {emailFieldError}
-            </p>
-          )}
-        </div>
+          <AnimatePresence>
+            {emailFieldError && (
+              <motion.p
+                role="alert"
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                className="text-xs font-semibold text-red-600"
+              >
+                {emailFieldError}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </motion.div>
 
-        <div className="grid grid-cols-[1.35fr_1fr] gap-2.5 sm:grid-cols-2 sm:gap-3">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.11 }}
+          className="grid grid-cols-[1.35fr_1fr] gap-2.5 sm:grid-cols-2 sm:gap-3"
+        >
           <div className="flex flex-col gap-1.5">
             <InputBox
               type="text"
@@ -217,11 +242,19 @@ export default function Signup() {
               invalid={Boolean(uniIDFieldError)}
               onBlur={handleUniIDBlur}
             />
-            {uniIDFieldError && (
-              <p role="alert" className="text-xs font-semibold text-red-600">
-                {uniIDFieldError}
-              </p>
-            )}
+            <AnimatePresence>
+              {uniIDFieldError && (
+                <motion.p
+                  role="alert"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  className="text-xs font-semibold text-red-600"
+                >
+                  {uniIDFieldError}
+                </motion.p>
+              )}
+            </AnimatePresence>
           </div>
           <InputBox
             type="text"
@@ -236,9 +269,14 @@ export default function Signup() {
             data={batch}
             setData={setBatch}
           />
-        </div>
+        </motion.div>
 
-        <div className="flex flex-col gap-2">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.15 }}
+          className="flex flex-col gap-2"
+        >
           <InputBox
             type="password"
             title="Password"
@@ -251,9 +289,14 @@ export default function Signup() {
             invalid={password.length > 0 && !validatePassword(password).isValid}
           />
           <PasswordStrength password={password} />
-        </div>
+        </motion.div>
 
-        <div className="flex flex-col gap-1.5">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.19 }}
+          className="flex flex-col gap-1.5"
+        >
           <InputBox
             type="password"
             title="Confirm Password"
@@ -265,33 +308,46 @@ export default function Signup() {
             autoComplete="new-password"
             invalid={confirmPass.length > 0 && password !== confirmPass}
           />
-          {confirmPass && password !== confirmPass && (
-            <p role="alert" className="text-xs font-semibold text-red-600">
-              Passwords do not match.
-            </p>
-          )}
-        </div>
+          <AnimatePresence>
+            {confirmPass && password !== confirmPass && (
+              <motion.p
+                role="alert"
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                className="text-xs font-semibold text-red-600"
+              >
+                Passwords do not match.
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </motion.div>
 
-        <button
+        <motion.button
           type="submit"
           disabled={isLoading}
-          className="group mt-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0B63F6] text-sm font-semibold text-white shadow-lg shadow-[#0B63F6]/25 transition hover:bg-[#0952D0] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0B63F6]/30 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+          whileTap={{ scale: 0.985 }}
+          className="group relative mt-1 inline-flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#0B63F6] text-sm font-semibold text-white shadow-lg shadow-[#0B63F6]/25 transition hover:bg-[#0952D0] hover:shadow-xl hover:shadow-[#0B63F6]/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0B63F6]/30 disabled:cursor-not-allowed disabled:opacity-70"
         >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+          />
           {isLoading ? (
-            <>
+            <span className="relative inline-flex items-center gap-2">
               <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
               Signing Up...
-            </>
+            </span>
           ) : (
-            <>
+            <span className="relative inline-flex items-center gap-2">
               Sign Up
               <ArrowRight
                 aria-hidden="true"
-                className="h-4 w-4 transition group-hover:translate-x-0.5"
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
               />
-            </>
+            </span>
           )}
-        </button>
+        </motion.button>
       </form>
 
       <p className="mt-6 text-center text-sm text-[#475569]">

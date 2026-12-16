@@ -62,12 +62,16 @@ function NavLoginButton({ className = "", onClick }) {
     <Link
       href="/login"
       onClick={onClick}
-      className={`group inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#0B63F6] px-7 py-2.5 text-[15px] font-semibold text-white shadow-md shadow-[#0B63F6]/25 transition-all hover:bg-[#0952D0] hover:shadow-lg hover:shadow-[#0B63F6]/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0B63F6]/30 active:scale-[0.98] ${className}`}
+      className={`group relative inline-flex min-h-[46px] items-center justify-center gap-2 overflow-hidden rounded-full bg-[#0B63F6] px-7 py-2.5 text-[15px] font-semibold text-white shadow-md shadow-[#0B63F6]/25 transition-all hover:bg-[#0952D0] hover:shadow-lg hover:shadow-[#0B63F6]/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0B63F6]/30 active:scale-[0.98] ${className}`}
     >
-      Login
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+      />
+      <span className="relative">Login</span>
       <ArrowRight
         aria-hidden="true"
-        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+        className="relative h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
         strokeWidth={2.2}
       />
     </Link>
@@ -178,10 +182,10 @@ export default function AuthShell({ activeTab, children }) {
                     key={link.href}
                     href={link.href}
                     aria-current={isActive ? "page" : undefined}
-                    className={`rounded-lg px-1.5 py-1 text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63F6] focus-visible:ring-offset-2 lg:text-base ${
+                    className={`relative rounded-lg px-1.5 py-1 text-[15px] font-semibold transition-colors after:absolute after:bottom-0 after:left-1.5 after:right-1.5 after:h-[2px] after:origin-left after:rounded-full after:bg-[#0B63F6] after:transition-transform after:duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63F6] focus-visible:ring-offset-2 lg:text-base ${
                       isActive
-                        ? "text-[#0B63F6]"
-                        : "text-slate-700 hover:text-[#0B63F6]"
+                        ? "text-[#0B63F6] after:scale-x-100"
+                        : "text-slate-700 after:scale-x-0 hover:text-[#0B63F6] hover:after:scale-x-100"
                     }`}
                   >
                     {link.label}
@@ -285,11 +289,11 @@ export default function AuthShell({ activeTab, children }) {
                       ease: EASE_OUT,
                     }}
                     whileHover={{ y: -4, scale: 1.04 }}
-                    className="flex h-[84px] w-[100px] cursor-default flex-col items-center justify-center rounded-2xl border border-white/60 bg-white/75 p-3 text-center shadow-[0_8px_24px_-8px_rgba(37,99,235,0.16)] backdrop-blur-md lg:h-24 lg:w-28 lg:p-4"
+                    className="group flex h-[84px] w-[100px] cursor-default flex-col items-center justify-center rounded-2xl border border-white/70 bg-gradient-to-br from-white/85 to-white/65 p-3 text-center shadow-[0_8px_24px_-8px_rgba(37,99,235,0.16)] backdrop-blur-md transition-shadow hover:shadow-[0_14px_28px_-10px_rgba(11,99,246,0.28)] lg:h-24 lg:w-28 lg:p-4"
                   >
                     <Icon
                       aria-hidden="true"
-                      className="mb-2 h-6 w-6 text-blue-600"
+                      className="mb-2 h-6 w-6 text-blue-600 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
                       strokeWidth={2}
                     />
                     <span className="text-xs font-semibold text-slate-700">
