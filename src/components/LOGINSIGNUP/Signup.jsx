@@ -369,16 +369,15 @@ export default function Signup() {
           text={error?.data?.message || "Please check your details."}
         />
       )}
-      {showOtpPopup && (
-        <OtpVerifyPopup
-          email={email}
-          onVerified={() => {
-            setShowOtpPopup(false);
-            router.push("/login");
-          }}
-          onClosed={() => setShowOtpPopup(false)}
-        />
-      )}
+      <OtpVerifyPopup
+        open={showOtpPopup}
+        email={email}
+        onVerified={() => {
+          setShowOtpPopup(false);
+          router.push("/login");
+        }}
+        onClosed={() => setShowOtpPopup(false)}
+      />
     </AuthShell>
   );
 }

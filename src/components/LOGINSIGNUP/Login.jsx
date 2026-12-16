@@ -237,16 +237,15 @@ export default function Login() {
       {isSuccess && (
         <SuccessAlert title={data?.message || "Login successful!"} />
       )}
-      {showOtpPopup && (
-        <OtpVerifyPopup
-          email={email}
-          onVerified={() => {
-            setShowOtpPopup(false);
-            setVerificationSuccess(true);
-          }}
-          onClosed={() => setShowOtpPopup(false)}
-        />
-      )}
+      <OtpVerifyPopup
+        open={showOtpPopup}
+        email={email}
+        onVerified={() => {
+          setShowOtpPopup(false);
+          setVerificationSuccess(true);
+        }}
+        onClosed={() => setShowOtpPopup(false)}
+      />
       {verificationSuccess && (
         <SuccessAlert title="Email verified successfully! Please log in to continue." />
       )}
