@@ -16,6 +16,8 @@ export default function InputBox({
   inputMode,
   onBlur,
   className: extraClassName,
+  maxLength,
+  pattern,
 }) {
   const labelCSS = `uppercase font-semibold text-sm text-gray-800 font-custom`;
   const inputCSS = `outline-none border-b py-2 focus:border-black bg-gray-100 px-2 ${
@@ -42,6 +44,8 @@ export default function InputBox({
           inputMode={inputMode}
           aria-invalid={invalid}
           required
+          maxLength={maxLength}
+          pattern={pattern}
         />
         {isPassword && (
           <button

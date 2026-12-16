@@ -63,6 +63,7 @@ export default function ContactMain() {
                 onChange={handleChange}
                 placeholder="Enter your name"
                 required
+                maxLength={100}
                 value={formData.name}
               />
             </div>
@@ -79,6 +80,7 @@ export default function ContactMain() {
                 onChange={handleChange}
                 placeholder="Enter your email"
                 required
+                maxLength={254}
                 value={formData.email}
               />
             </div>
@@ -95,6 +97,7 @@ export default function ContactMain() {
               onChange={handleChange}
               placeholder="subject"
               required
+              maxLength={150}
               value={formData.subject}
             />
           </div>
@@ -111,6 +114,7 @@ export default function ContactMain() {
               onChange={handleChange}
               placeholder="Enter your message"
               required
+              maxLength={1000}
               value={formData.message}
             ></textarea>
           </div>
