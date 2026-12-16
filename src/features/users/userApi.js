@@ -26,6 +26,10 @@ export const userApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: (result, error, arg) => [
         "Auth",
+        // Plain "Users" refetches `fetchUsers` (GET /users/user). A tag with an
+        // id does NOT match a query that only provided the plain tag, so the
+        // profile form kept reading the old cached user after a save.
+        "Users",
         { type: "Users", id: result?._id },
         { type: "Users", id: arg?.id },
       ],

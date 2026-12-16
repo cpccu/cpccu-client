@@ -24,8 +24,7 @@ const CONTEST_TYPE_LABELS = {
 };
 
 export function CertificateCard({ certificate }) {
-  const token = useSelector((state) => state.auth.token);
-  const isSignedIn = Boolean(token);
+  const isSignedIn = Boolean(useSelector((state) => state.auth.user));
 
   // ⚠️ THE SERVER SAYS WHO MAY DOWNLOAD. This card renders a certificate
   // from the PUBLIC verify endpoint, which carries no `canDownload` flag, so

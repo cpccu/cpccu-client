@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Contact, Globe, Mail } from "lucide-react";
+import { toSafeHref } from "@/lib/hackathon";
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
 import { EmptyState, SectionCard } from "./SectionCard";
 
@@ -13,22 +14,26 @@ export function ContactSection({ member }) {
       href: member.email ? `mailto:${member.email}` : undefined,
       icon: Mail,
     },
+    // ⚠️ THE MEMBER CHOSE THESE, AND THE SERVER ONLY VALIDATES NEW WRITES.
+    // `toSafeHref` is the render-time guard: a stored `javascript:` value (from
+    // before the validator existed, or written straight to the database) turns
+    // into `''`, and the link is dropped instead of becoming an `href`.
     {
       label: "GitHub",
       value: stripUrl(member.github),
-      href: member.github,
+      href: toSafeHref(member.github),
       icon: GithubIcon,
     },
     {
       label: "LinkedIn",
       value: stripUrl(member.linkedin),
-      href: member.linkedin,
+      href: toSafeHref(member.linkedin),
       icon: LinkedinIcon,
     },
     {
       label: "Portfolio",
       value: stripUrl(member.portfolio),
-      href: member.portfolio,
+      href: toSafeHref(member.portfolio),
       icon: Globe,
     },
   ].filter((l) => Boolean(l.href));

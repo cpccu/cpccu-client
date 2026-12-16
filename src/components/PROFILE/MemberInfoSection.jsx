@@ -10,7 +10,6 @@ export function MemberInfoSection({ member }) {
     { label: "Student ID", value: member.universityId },
     { label: "Member Since", value: member.joinDate || member.memberSince },
     { label: "Official Role", value: getDisplayRole(member.officialRole) },
-    { label: "Phone", value: member.phone },
   ];
 
   return (
