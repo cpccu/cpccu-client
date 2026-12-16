@@ -38,14 +38,14 @@ const formatIssuedOn = (value) => {
  * to "may this member download it" — the client adds no rule of its own.
  */
 export function MyCertificates() {
-  const token = useSelector((state) => state.auth.token);
+  const isSignedIn = Boolean(useSelector((state) => state.auth.user));
   const { data, isLoading, isError, error } = useGetMyCertificatesQuery(
     undefined,
-    { skip: !token }
+    { skip: !isSignedIn }
   );
   const { data: signatoriesResponse } = useGetCertificateSignatoriesQuery();
 
-  if (!token) return null;
+  if (!isSignedIn) return null;
 
   const certificates = extractCertificates(data);
 

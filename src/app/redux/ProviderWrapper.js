@@ -11,41 +11,37 @@ import {
 } from "@/features/auth/authSlice";
 
 function AuthHydrator({ children }) {
-  const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-
-  const { data, error, isLoading } = useGetCurrentUserQuery(undefined, {
-    skip: !token,
-    pollingInterval: 0,
-  });
+  // The session lives in httpOnly cookies, so JS cannot see whether it exists.
+  // Ask the server who the user is; a 401 means "not signed in".
+  const { data, error, isLoading, isFetching } = useGetCurrentUserQuery(
+    undefined,
+    {
+      pollingInterval: 0,
+    }
+  );
 
   useEffect(() => {
-    if (!token) {
-      store.dispatch(setHydrated());
-      return;
+    // Older builds kept a token and user in localStorage. Remove them so no
+    // credential remains readable by scripts.
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
     }
+  }, []);
 
-    if (isLoading) {
+  useEffect(() => {
+    if (isLoading || isFetching) {
       return;
     }
 
     if (error || !data?.data) {
       store.dispatch(clearCredentials());
-      if (typeof window !== "undefined") {
-        localStorage.removeItem("user");
-        localStorage.removeItem("token");
-      }
       store.dispatch(setHydrated());
+      return;
     }
 
-    if (data?.data) {
-      store.dispatch(
-        setCredentials({
-          user: data.data,
-          token,
-        })
-      );
-    }
-  }, [token, data, error, isLoading]);
+    store.dispatch(setCredentials({ user: data.data }));
+  }, [data, error, isLoading, isFetching]);
 
   return children;
 }

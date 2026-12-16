@@ -119,7 +119,7 @@ function mapSkillsToGroups(skills = []) {
 export default function Profile({ user, isOwnProfile }) {
   const dispatch = useDispatch();
   const router = useRouter();
-  const token = useSelector((state) => state.auth.token);
+  const authUser = useSelector((state) => state.auth.user);
   const [logout] = useLogoutMutation();
   const [updateUser, { isLoading: isUpdating, isSuccess: isUpdateSuccess, isError: isUpdateError, reset: resetUpdate }] = useUpdateUserMutation();
   const [userImageUpload, { isLoading: isImageUploading, isSuccess: isImageSuccess, isError: isImageError, error: uploadError, reset: resetImage }] = useUserImageUploadMutation();
@@ -136,10 +136,10 @@ export default function Profile({ user, isOwnProfile }) {
     isLoading: isMyCertificatesLoading,
     isUninitialized: isMyCertificatesUninitialized,
   } = useGetMyCertificatesQuery(undefined, {
-    skip: !isOwnProfile || !token,
+    skip: !isOwnProfile || !authUser,
   });
   const { data: currentUserResponse } = useFetchUsersQuery(undefined, {
-    skip: !isOwnProfile || !token,
+    skip: !isOwnProfile || !authUser,
     refetchOnFocus: true,
   });
 
@@ -247,7 +247,6 @@ export default function Profile({ user, isOwnProfile }) {
     if (freshUser && isOwnProfile) {
       dispatch(setCredentials({
         user: freshUser,
-        token,
       }));
       setProfile({
         avatar: freshUser.avatar || "",
@@ -268,10 +267,14 @@ export default function Profile({ user, isOwnProfile }) {
         bio: freshUser.bio || "",
       });
     }
-  }  , [currentUserResponse, dispatch, isOwnProfile, token]);
+  }  , [currentUserResponse, dispatch, isOwnProfile]);
+  // ⚠️ `authUser` is deliberately NOT a dependency here. `handleUpdate` sets the
+  // fresh user in Redux right after the PATCH, and that changed `authUser` before
+  // `currentUserResponse` was refetched — so this effect re-ran with the OLD
+  // cached user and put the saved fields back to their previous values.
 
   const { data: projectsResponse } = useGetProjectsQuery(undefined, {
-    skip: !isOwnProfile || !token,
+    skip: !isOwnProfile || !authUser,
   });
 
   const { data: publicProjectsResponse } = useGetPublicProjectsQuery(user?._id, {
@@ -416,7 +419,6 @@ export default function Profile({ user, isOwnProfile }) {
         if (updatedUser) {
           dispatch(setCredentials({
             user: updatedUser,
-            token,
           }));
         }
       originalProfileRef.current = JSON.parse(JSON.stringify(profile));
@@ -557,7 +559,6 @@ export default function Profile({ user, isOwnProfile }) {
       if (updatedUser) {
         dispatch(setCredentials({
           user: updatedUser,
-          token,
         }));
         setProfile(prev => ({
           ...prev,
@@ -596,7 +597,6 @@ export default function Profile({ user, isOwnProfile }) {
       if (updatedUser) {
         dispatch(setCredentials({
           user: updatedUser,
-          token,
         }));
         setProfile(prev => ({
           ...prev,
@@ -985,7 +985,6 @@ export default function Profile({ user, isOwnProfile }) {
                     { label: "Full Name", field: "fullName", type: "text", placeholder: "Enter your full name" },
                     { label: "Email Address", field: "email", type: "email", placeholder: "email@example.com", validation: emailFieldError },
                     { label: "University ID", field: "uniID", type: "text", placeholder: "ID Number", validation: uniIDFieldError, inputMode: "numeric" },
-                    { label: "Phone Number", field: "phone", type: "tel", placeholder: "+880 1xxx-xxxxxx", validation: phoneFieldError },
                     { label: "Batch", field: "batch", type: "text", placeholder: "e.g., 60th" },
                     { label: "Department", field: "department", type: "text", placeholder: "e.g., Computer Science & Engineering" },
                     { label: "Section", field: "section", type: "text", placeholder: "e.g., A" },
