@@ -18,6 +18,7 @@ import {
 } from "@/features/users/userApi";
 import { useLazyVerifyCertificateQuery, useGetMyCertificatesQuery } from "@/features/certificate/certificateApi";
 import { setCredentials, clearCredentials } from "@/features/auth/authSlice";
+import { useLogoutMutation } from "@/features/auth/authApi";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,6 +40,7 @@ import { ProjectsSection } from "@/components/PROFILE/ProjectsSection";
 import { ContributionsSection } from "@/components/PROFILE/ContributionsSection";
 import { SectionCard } from "@/components/PROFILE/SectionCard";
 import { findContributorByGithub, parseContributionInfo } from "@/lib/public-content";
+import { toSafeHref } from "@/lib/hackathon";
 import contributorsData from "@/data/contributors.json";
 
 const defaultAvatar = "/assets/avatar/default-avatar.png";
@@ -117,7 +119,8 @@ function mapSkillsToGroups(skills = []) {
 export default function Profile({ user, isOwnProfile }) {
   const dispatch = useDispatch();
   const router = useRouter();
-  const token = useSelector((state) => state.auth.token);
+  const authUser = useSelector((state) => state.auth.user);
+  const [logout] = useLogoutMutation();
   const [updateUser, { isLoading: isUpdating, isSuccess: isUpdateSuccess, isError: isUpdateError, reset: resetUpdate }] = useUpdateUserMutation();
   const [userImageUpload, { isLoading: isImageUploading, isSuccess: isImageSuccess, isError: isImageError, error: uploadError, reset: resetImage }] = useUserImageUploadMutation();
   const [requestJobPipelineProfile, { isLoading: isRequestingJobPipeline, isSuccess: isJobPipelineSuccess, isError: isJobPipelineError, error: jobPipelineError, reset: resetJobPipeline }] = useRequestJobPipelineProfileMutation();
@@ -133,10 +136,10 @@ export default function Profile({ user, isOwnProfile }) {
     isLoading: isMyCertificatesLoading,
     isUninitialized: isMyCertificatesUninitialized,
   } = useGetMyCertificatesQuery(undefined, {
-    skip: !isOwnProfile || !token,
+    skip: !isOwnProfile || !authUser,
   });
   const { data: currentUserResponse } = useFetchUsersQuery(undefined, {
-    skip: !isOwnProfile || !token,
+    skip: !isOwnProfile || !authUser,
     refetchOnFocus: true,
   });
 
@@ -244,7 +247,6 @@ export default function Profile({ user, isOwnProfile }) {
     if (freshUser && isOwnProfile) {
       dispatch(setCredentials({
         user: freshUser,
-        token,
       }));
       setProfile({
         avatar: freshUser.avatar || "",
@@ -265,10 +267,14 @@ export default function Profile({ user, isOwnProfile }) {
         bio: freshUser.bio || "",
       });
     }
-  }  , [currentUserResponse, dispatch, isOwnProfile, token]);
+  }  , [currentUserResponse, dispatch, isOwnProfile]);
+  // ⚠️ `authUser` is deliberately NOT a dependency here. `handleUpdate` sets the
+  // fresh user in Redux right after the PATCH, and that changed `authUser` before
+  // `currentUserResponse` was refetched — so this effect re-ran with the OLD
+  // cached user and put the saved fields back to their previous values.
 
   const { data: projectsResponse } = useGetProjectsQuery(undefined, {
-    skip: !isOwnProfile || !token,
+    skip: !isOwnProfile || !authUser,
   });
 
   const { data: publicProjectsResponse } = useGetPublicProjectsQuery(user?._id, {
@@ -334,7 +340,13 @@ export default function Profile({ user, isOwnProfile }) {
     }
   }, [isUpdateSuccess, isUpdateError, isImageSuccess, isImageError, isJobPipelineSuccess, isJobPipelineError, resetUpdate, resetImage, resetJobPipeline]);
 
-  const handleLogout = () => {
+  // ⚠️ THIS MUST REACH THE SERVER, NOT JUST REDUX. Clearing local state alone
+  // left the refresh token in the database and both cookies in the browser, so
+  // the session stayed valid for up to 7 days after the user pressed "log out".
+  // The call can fail — no refresh cookie, expired session, offline — and that
+  // must NOT stop the local sign-out, so the result is ignored deliberately.
+  const handleLogout = async () => {
+    await logout().unwrap().catch(() => {});
     dispatch(clearCredentials());
     router.push("/");
   };
@@ -407,7 +419,6 @@ export default function Profile({ user, isOwnProfile }) {
         if (updatedUser) {
           dispatch(setCredentials({
             user: updatedUser,
-            token,
           }));
         }
       originalProfileRef.current = JSON.parse(JSON.stringify(profile));
@@ -548,7 +559,6 @@ export default function Profile({ user, isOwnProfile }) {
       if (updatedUser) {
         dispatch(setCredentials({
           user: updatedUser,
-          token,
         }));
         setProfile(prev => ({
           ...prev,
@@ -587,7 +597,6 @@ export default function Profile({ user, isOwnProfile }) {
       if (updatedUser) {
         dispatch(setCredentials({
           user: updatedUser,
-          token,
         }));
         setProfile(prev => ({
           ...prev,
@@ -976,7 +985,6 @@ export default function Profile({ user, isOwnProfile }) {
                     { label: "Full Name", field: "fullName", type: "text", placeholder: "Enter your full name" },
                     { label: "Email Address", field: "email", type: "email", placeholder: "email@example.com", validation: emailFieldError },
                     { label: "University ID", field: "uniID", type: "text", placeholder: "ID Number", validation: uniIDFieldError, inputMode: "numeric" },
-                    { label: "Phone Number", field: "phone", type: "tel", placeholder: "+880 1xxx-xxxxxx", validation: phoneFieldError },
                     { label: "Batch", field: "batch", type: "text", placeholder: "e.g., 60th" },
                     { label: "Department", field: "department", type: "text", placeholder: "e.g., Computer Science & Engineering" },
                     { label: "Section", field: "section", type: "text", placeholder: "e.g., A" },
@@ -1368,13 +1376,16 @@ export default function Profile({ user, isOwnProfile }) {
                                 ))}
                               </div>
                             )}
-                            {(project.repoUrl || project.liveUrl) && (
+                            {/* ⚠️ `toSafeHref` AT THE RENDER SITE. The server
+                                rejects a bad NEW value; a bad STORED one must
+                                not reach `href`. */}
+                            {(toSafeHref(project.repoUrl) || toSafeHref(project.liveUrl)) && (
                               <div className="mt-3 flex gap-2">
-                                {project.repoUrl && (
-                                  <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-primary hover:underline">Repository</a>
+                                {toSafeHref(project.repoUrl) && (
+                                  <a href={toSafeHref(project.repoUrl)} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-primary hover:underline">Repository</a>
                                 )}
-                                {project.liveUrl && (
-                                  <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-primary hover:underline">Live Demo</a>
+                                {toSafeHref(project.liveUrl) && (
+                                  <a href={toSafeHref(project.liveUrl)} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-primary hover:underline">Live Demo</a>
                                 )}
                               </div>
                             )}

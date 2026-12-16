@@ -6,15 +6,12 @@ export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery: fetchBaseQuery({ baseUrl,
     credentials: 'include',
-    prepareHeaders: (headers, { getState, endpoint }) => {
-      const token = getState().auth.token;
+    prepareHeaders: (headers, { endpoint }) => {
+      // Auth uses httpOnly cookies only. The browser sends them because
+      // `credentials: 'include'` is set above; no token is read from JS.
       // For image uploads, we don't set Content-Type to let the browser set it with the boundary
       if (!['userImageUpload', 'uploadAdminImage'].includes(endpoint)) {
         headers.set('Content-Type', 'application/json');
-      }
-      // Always set Authorization if token exists
-      if (token) {
-        headers.set('Authorization', `Bearer ${token}`);
       }
       return headers;
     },

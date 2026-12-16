@@ -401,10 +401,13 @@ export const toPublicDeveloperProfile = (profile) => ({
   tag: profile.title,
   email: profile.email,
   phone: profile.phone,
+  // ⚠️ SANITISED AT THE MAPPER, with the same `toSafeHref` policy every other
+  // public link uses. These values come from the member's own `github`,
+  // `linkedin` and `portfolio` fields, and the card renders them as `href`s.
   socials: {
-    github: profile.githubUrl,
-    linkedin: profile.linkedinUrl,
-    portfolio: profile.portfolioUrl,
+    github: toSafeHref(profile.githubUrl),
+    linkedin: toSafeHref(profile.linkedinUrl),
+    portfolio: toSafeHref(profile.portfolioUrl),
   },
   skills: (profile.skills || []).map((skill) => ({
     skillName: skill.skillName || skill.name,
