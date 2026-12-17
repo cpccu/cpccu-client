@@ -1,27 +1,35 @@
 "use client";
 
-import Image from "next/image";
-const Logo = "/assets/logo/cpccu.png";
 import Link from "next/link";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowLeftLong } from "@fortawesome/free-solid-svg-icons";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ArrowRight,
+  Hash,
+  IdCard,
+  Loader2,
+  Lock,
+  Mail,
+  User,
+} from "lucide-react";
+import AuthShell from "@/components/LOGINSIGNUP/AuthShell";
 import InputBox from "@/components/LOGINSIGNUP/InputBox";
 import { useRegisterMutation } from "@/features/auth/authApi";
 import ErrorAlert from "../ALERT/ErrorAlert";
 import OtpVerifyPopup from "../ALERT/OtpVerifyPopup";
 import PasswordStrength from "@/components/LOGINSIGNUP/PasswordStrength";
 import { validatePassword } from "@/lib/password-validation";
-import { isValidStudentId, detectScientificNotation, normalizeStudentId } from "@/lib/id-validation";
+import {
+  isValidStudentId,
+  detectScientificNotation,
+  normalizeStudentId,
+} from "@/lib/id-validation";
 
 export default function Signup() {
   const router = useRouter();
   const [register, { isLoading, isError, isSuccess, error, reset }] =
     useRegisterMutation();
-
-  const labelCSS = `uppercase font-semibold text-sm text-gray-800 font-custom`;
-  const btn = `uppercase font-semibold h-12 px-1 rounded-full w-full text-sm`;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -52,11 +60,15 @@ export default function Signup() {
       return;
     }
     if (detectScientificNotation(uniID)) {
-      setValidationError("University ID cannot be in scientific notation. Please re-enter the full ID.");
+      setValidationError(
+        "University ID cannot be in scientific notation. Please re-enter the full ID.",
+      );
       return;
     }
     if (!isValidStudentId(uniID)) {
-      setValidationError("University ID must be digits only (6–20 characters, no symbols or spaces).");
+      setValidationError(
+        "University ID must be digits only (6–20 characters, no symbols or spaces).",
+      );
       return;
     }
 
@@ -93,12 +105,14 @@ export default function Signup() {
       const fieldErrors = data.errors || {};
       const emailMsg =
         fieldErrors.email ||
-        (typeof data.message === "string" && data.message.toLowerCase().includes("email")
+        (typeof data.message === "string" &&
+        data.message.toLowerCase().includes("email")
           ? data.message
           : "");
       const uniMsg =
         fieldErrors.uniID ||
-        (typeof data.message === "string" && data.message.toLowerCase().includes("uni")
+        (typeof data.message === "string" &&
+        data.message.toLowerCase().includes("uni")
           ? data.message
           : "");
       if (emailMsg) setEmailFieldError(emailMsg);
@@ -120,11 +134,15 @@ export default function Signup() {
       return;
     }
     if (detectScientificNotation(uniID)) {
-      setUniIDFieldError("Student ID is in scientific notation. Please enter the full number.");
+      setUniIDFieldError(
+        "Student ID is in scientific notation. Please enter the full number.",
+      );
       return;
     }
     if (!isValidStudentId(uniID)) {
-      setUniIDFieldError("Student ID must be digits only (6–20 characters, no symbols or spaces).");
+      setUniIDFieldError(
+        "Student ID must be digits only (6–20 characters, no symbols or spaces).",
+      );
       return;
     }
     setUniIDFieldError("");
@@ -141,168 +159,225 @@ export default function Signup() {
   }, [isSuccess, validationError, showOtpPopup, reset]);
 
   return (
-    <>
-      <Link href="/">
-        <button className="bg-header absolute z-30 left-4 top-4 md:left-[6rem] md:top-16 flex items-center justify-center h-10 rounded-lg lg:w-[10rem] gap-3 px-3 py-2 hover:bg-header-hover trans shadow-md">
-          <FontAwesomeIcon
-            className=" text-white font-extrabold text-2xl"
-            icon={faArrowLeftLong}
-          />
-          <h1 className="font-bold text-white hidden md:block">Home Page</h1>
-        </button>
-      </Link>
-
-      <div className="bg-white min-h-screen padding flex px-3 py-16 md:py-0">
-        <section
-          className="w-full items-center justify-center hidden lg:flex relative"
-          style={{
-            backgroundImage: `url(/R-2.png)`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <h1 className="text-3xl font-custom text-gray-500 absolute top-[50%] -right-20 -rotate-90">
-            Sign up to Join CPCCU
-          </h1>
-        </section>
-        <main className="mx-auto w-full lg:min-w-[30rem] lg:w-[60rem] lg:max-w-[70rem] flex flex-col gap-7 items-start justify-center padding">
-          <section className="flex flex-col self-center items-center justify-center gap-2">
-            <Image
-              className="h-16 md:h-24 w-auto"
-              src={Logo}
-              alt="Logo"
-              width={96}
-              height={96}
-            />
-            <h2 className="text-xl md:text-2xl font-custom">
-              Welcome to CPCCU
-            </h2>
-          </section>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-full">
-            <section className="grid grid-cols-12 gap-4 sm:gap-5">
-              <InputBox
-                type={"email"}
-                title={"Email"}
-                id={"userEmail"}
-                clName={"col-span-12 sm:col-span-6"}
-                placeholder={"dipty123@mail.com"}
-                data={email}
-                setData={setEmail}
-                autoComplete="email"
-                onBlur={handleEmailBlur}
-              />
-              {emailFieldError && (
-                <p className="text-xs font-semibold text-red-600 mt-1 col-span-12 sm:col-span-6">
-                  {emailFieldError}
-                </p>
-              )}
-              <InputBox
-                type={"text"}
-                title={"Full name"}
-                id={"userName"}
-                placeholder={"Dipty Sorkar"}
-                clName={"col-span-12 sm:col-span-6"}
-                data={fullName}
-                setData={setFullName}
-              />
-            </section>
-            <section className="grid grid-cols-12 gap-4 sm:gap-5">
-              <InputBox
-                type={"text"}
-                inputMode={"numeric"}
-                title={"CITY UNIVERSITY ID"}
-                id={"userUniID"}
-                placeholder={"027250******"}
-                clName={"col-span-12 md:col-span-9"}
-                data={uniID}
-                setData={setUniID}
-                onBlur={handleUniIDBlur}
-              />
-              {uniIDFieldError && (
-                <p className="text-xs font-semibold text-red-600 mt-1 col-span-12 md:col-span-9">
-                  {uniIDFieldError}
-                </p>
-              )}
-              <InputBox
-                type={"text"}
-                inputMode={"numeric"}
-                title={"BATCH NO."}
-                id={"userBatch"}
-                placeholder={"60"}
-                clName={"col-span-12 md:col-span-3"}
-                data={batch}
-                setData={setBatch}
-              />
-            </section>
-            <InputBox
-              type={"password"}
-              title={"Password"}
-              id={"userPass"}
-              data={password}
-              setData={setPassword}
-              autoComplete="new-password"
-              invalid={
-                password.length > 0 && !validatePassword(password).isValid
-              }
-            />
-            <PasswordStrength password={password} />
-            <InputBox
-              type={"password"}
-              title={"confirm password"}
-              id={"userConfirmPass"}
-              data={confirmPass}
-              setData={setConfirmPass}
-              autoComplete="new-password"
-              invalid={confirmPass.length > 0 && password !== confirmPass}
-            />
-            {confirmPass && password !== confirmPass && (
-              <p className="text-sm font-semibold text-red-600">
-                Passwords do not match.
-              </p>
-            )}
-            <section className="flex items-center justify-center gap-5 mt-5">
-              <button
-                className={`${btn} bg-gradient-to-r from-header-hover to-fuchsia-700 text-header hover:ring trans`}
-              >
-                <div className="bg-white rounded-full h-10 flex items-center justify-center">
-                  {isLoading ? "Signing Up..." : "Sign Up"}
-                </div>
-              </button>
-              {validationError && (
-                <ErrorAlert title="Validation Error" text={validationError} />
-              )}
-              {isError && (
-                <ErrorAlert
-                  title="Registration failed!"
-                  text={error?.data?.message || "Please check your details."}
-                />
-              )}
-              {showOtpPopup && (
-                <OtpVerifyPopup
-                  email={email}
-                  onVerified={() => {
-                    setShowOtpPopup(false);
-                    router.push("/login");
-                  }}
-                  onClosed={() => setShowOtpPopup(false)}
-                />
-              )}
-            </section>
-          </form>
-          <section>
-            <h1 className={`${labelCSS} text-lg`}>
-              Already created an account?
-            </h1>
-            <Link
-              href={"/login"}
-              className={`${labelCSS} text-lg text-header shadow-sm`}
-            >
-              Log In here!
-            </Link>
-          </section>
-        </main>
+    <AuthShell activeTab="signup">
+      <div className="mt-6">
+        <h2 className="mb-1 text-2xl font-bold text-[#0F172A]">
+          Create Account
+        </h2>
+        <p className="mb-5 text-sm text-[#64748B]">Sign up to join CPCCU</p>
       </div>
-    </>
+
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.03 }}
+        >
+          <InputBox
+            type="text"
+            title="Full Name"
+            id="userName"
+            placeholder="Enter your full name"
+            icon={User}
+            maxLength={100}
+            data={fullName}
+            setData={setFullName}
+            autoComplete="name"
+          />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.07 }}
+          className="flex flex-col gap-1.5"
+        >
+          <InputBox
+            type="email"
+            title="Email"
+            id="userEmail"
+            placeholder="Enter your email"
+            icon={Mail}
+            maxLength={254}
+            data={email}
+            setData={setEmail}
+            autoComplete="email"
+            invalid={Boolean(emailFieldError)}
+            onBlur={handleEmailBlur}
+          />
+          <AnimatePresence>
+            {emailFieldError && (
+              <motion.p
+                role="alert"
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                className="text-xs font-semibold text-red-600"
+              >
+                {emailFieldError}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.11 }}
+          className="grid grid-cols-[1.35fr_1fr] gap-2.5 sm:grid-cols-2 sm:gap-3"
+        >
+          <div className="flex flex-col gap-1.5">
+            <InputBox
+              type="text"
+              inputMode="numeric"
+              title="City University ID"
+              id="userUniID"
+              placeholder="City University ID"
+              icon={IdCard}
+              maxLength={20}
+              compact
+              className="text-[13px] sm:text-sm"
+              data={uniID}
+              setData={setUniID}
+              invalid={Boolean(uniIDFieldError)}
+              onBlur={handleUniIDBlur}
+            />
+            <AnimatePresence>
+              {uniIDFieldError && (
+                <motion.p
+                  role="alert"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  className="text-xs font-semibold text-red-600"
+                >
+                  {uniIDFieldError}
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </div>
+          <InputBox
+            type="text"
+            inputMode="numeric"
+            title="Batch No."
+            id="userBatch"
+            placeholder="Batch No."
+            icon={Hash}
+            maxLength={10}
+            compact
+            className="text-[13px] sm:text-sm"
+            data={batch}
+            setData={setBatch}
+          />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.15 }}
+          className="flex flex-col gap-2"
+        >
+          <InputBox
+            type="password"
+            title="Password"
+            id="userPass"
+            placeholder="Password"
+            icon={Lock}
+            data={password}
+            setData={setPassword}
+            autoComplete="new-password"
+            invalid={password.length > 0 && !validatePassword(password).isValid}
+          />
+          <PasswordStrength password={password} />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: 0.19 }}
+          className="flex flex-col gap-1.5"
+        >
+          <InputBox
+            type="password"
+            title="Confirm Password"
+            id="userConfirmPass"
+            placeholder="Confirm Password"
+            icon={Lock}
+            data={confirmPass}
+            setData={setConfirmPass}
+            autoComplete="new-password"
+            invalid={confirmPass.length > 0 && password !== confirmPass}
+          />
+          <AnimatePresence>
+            {confirmPass && password !== confirmPass && (
+              <motion.p
+                role="alert"
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                className="text-xs font-semibold text-red-600"
+              >
+                Passwords do not match.
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </motion.div>
+
+        <motion.button
+          type="submit"
+          disabled={isLoading}
+          whileTap={{ scale: 0.985 }}
+          className="group relative mt-1 inline-flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#0B63F6] text-sm font-semibold text-white shadow-lg shadow-[#0B63F6]/25 transition hover:bg-[#0952D0] hover:shadow-xl hover:shadow-[#0B63F6]/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0B63F6]/30 disabled:cursor-not-allowed disabled:opacity-70"
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+          />
+          {isLoading ? (
+            <span className="relative inline-flex items-center gap-2">
+              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+              Signing Up...
+            </span>
+          ) : (
+            <span className="relative inline-flex items-center gap-2">
+              Sign Up
+              <ArrowRight
+                aria-hidden="true"
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+              />
+            </span>
+          )}
+        </motion.button>
+      </form>
+
+      <p className="mt-6 text-center text-sm text-[#475569]">
+        Already have an account?{" "}
+        <Link
+          href="/login"
+          className="rounded font-semibold text-[#0B63F6] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63F6] focus-visible:ring-offset-2"
+        >
+          Login
+        </Link>
+      </p>
+
+      {validationError && (
+        <ErrorAlert title="Validation Error" text={validationError} />
+      )}
+      {isError && (
+        <ErrorAlert
+          title="Registration failed!"
+          text={error?.data?.message || "Please check your details."}
+        />
+      )}
+      <OtpVerifyPopup
+        open={showOtpPopup}
+        email={email}
+        onVerified={() => {
+          setShowOtpPopup(false);
+          router.push("/login");
+        }}
+        onClosed={() => setShowOtpPopup(false)}
+      />
+    </AuthShell>
   );
 }
