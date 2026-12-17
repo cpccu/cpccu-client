@@ -39,7 +39,7 @@ Bun variants also exist: `bun-dev`, `bun-build`, `bun-start`.
 - **Embla Carousel** for homepage carousels
 - **date-fns** + **React Day Picker** for dates
 - **react-easy-crop** for avatar cropping
-- **upload-js** for Cloudinary image uploads
+- **Cloudinary** image uploads via the backend upload endpoint
 
 ### Directory Structure
 

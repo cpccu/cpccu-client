@@ -74,7 +74,7 @@ The official web portal for the Competitive Programming Camp at City University.
 | State Management | Redux Toolkit |
 | Server State / Data Fetching | RTK Query |
 | Styling | Tailwind CSS 4, Tailwind CSS Animate, Tailwind Merge |
-| UI Component System | Radix UI primitives + `class-variance-authority` + `@gpfunk/tailwindcss-clsx` |
+| UI Component System | Radix UI primitives + `class-variance-authority` + `clsx` |
 | Animation | Framer Motion |
 | Icons | Font Awesome, Lucide React, React Icons |
 | Forms & Validation | Zod |
@@ -85,7 +85,7 @@ The official web portal for the Competitive Programming Camp at City University.
 | Command Palette | cmdk |
 | OTP Input | input-otp |
 | Image Crop | react-easy-crop |
-| Upload | upload-js (Cloudinary) |
+| Upload | Cloudinary via backend upload endpoint |
 | Scroll | react-scroll, react-scroll-trigger |
 | Panels | react-resizable-panels |
 | Counters | react-countup |
