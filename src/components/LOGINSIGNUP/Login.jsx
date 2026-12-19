@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Loader2, Lock, User } from "lucide-react";
 import AuthShell from "@/components/LOGINSIGNUP/AuthShell";
@@ -15,6 +15,7 @@ import { setCredentials } from "@/features/auth/authSlice";
 import SuccessAlert from "../ALERT/SuccessAlert";
 import ErrorAlert from "../ALERT/ErrorAlert";
 import OtpVerifyPopup from "../ALERT/OtpVerifyPopup";
+import LoginSuccessPopup from "../ALERT/LoginSuccessPopup";
 import { useRouter } from "next/navigation";
 
 export default function Login() {
@@ -22,8 +23,7 @@ export default function Login() {
   const dispatch = useDispatch();
   const authUser = useSelector((state) => state.auth.user);
 
-  const [login, { data, isLoading, isError, isSuccess, error, reset }] =
-    useLoginMutation();
+  const [login, { isLoading, reset }] = useLoginMutation();
   const [
     sendPasswordResetLink,
     {
@@ -35,57 +35,134 @@ export default function Login() {
       reset: resetPasswordLinkRequest,
     },
   ] = useSendPasswordResetLinkMutation();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [resetValidationError, setResetValidationError] = useState("");
+  const [alertPopup, setAlertPopup] = useState(null);
   const [showOtpPopup, setShowOtpPopup] = useState(false);
   const [verificationSuccess, setVerificationSuccess] = useState(false);
+  const [loginSuccessState, setLoginSuccessState] = useState(null);
+  const isCompletingLoginRef = useRef(false);
 
-  // Redirect if already logged in
+  // Redirect if already logged in (skip while login success popup is finishing)
   useEffect(() => {
-    if (authUser?._id) {
+    if (authUser?._id && !loginSuccessState && !isCompletingLoginRef.current) {
       router.push(`/profile/${authUser?.uniID || authUser._id}`);
     }
-  }, [authUser, router]);
+  }, [authUser, router, loginSuccessState]);
+
+  const completeLoginRedirect = useCallback(() => {
+    if (!loginSuccessState?.user || isCompletingLoginRef.current) return;
+    isCompletingLoginRef.current = true;
+    const loggedInUser = loginSuccessState.user;
+
+    dispatch(
+      setCredentials({
+        user: loggedInUser,
+      }),
+    );
+
+    router.push(`/profile/${loggedInUser?.uniID || loggedInUser._id}`);
+  }, [dispatch, loginSuccessState, router]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isCompletingLoginRef.current || loginSuccessState) return;
+    setAlertPopup(null);
+
+    if (!email.trim() || !password) {
+      setAlertPopup({
+        variant: "warning",
+        title: "Missing Credentials",
+        text: "Please enter your email or Student ID and password to sign in.",
+      });
+      return;
+    }
+
     try {
-      const userData = { email, password };
+      const userData = { email: email.trim(), password };
       const response = await login(userData).unwrap();
+      const loggedInUser = response?.data?.user;
 
-      dispatch(
-        setCredentials({
-          user: response.data.user,
-        }),
-      );
-
-      router.push(
-        `/profile/${response.data.user?.uniID || response.data.user._id}`,
-      );
+      if (loggedInUser) {
+        setLoginSuccessState({
+          user: loggedInUser,
+          message: response?.message || "Login successful!",
+        });
+      }
     } catch (err) {
       console.error("Login failed:", err);
-      const data = err?.data || err?.originalError || {};
+      const errData = err?.data || err?.originalError || {};
       const isEmailNotVerified =
-        Array.isArray(data?.errors) &&
-        data.errors.some((item) => item?.code === "EMAIL_NOT_VERIFIED");
+        Array.isArray(errData?.errors) &&
+        errData.errors.some((item) => item?.code === "EMAIL_NOT_VERIFIED");
 
       if (isEmailNotVerified) {
         // Account exists but email verification is incomplete. Reuse the
         // existing OTP verification popup so the user can finish verifying.
-        // No credentials are stored and no redirect happens.
         setShowOtpPopup(true);
+        return;
+      }
+
+      const status = err?.status;
+      const serverMsg = String(errData?.message || "");
+      if (status === 429) {
+        setAlertPopup({
+          variant: "warning",
+          title: "Too Many Attempts",
+          text:
+            serverMsg ||
+            "You have made too many login attempts. Please wait a moment and try again.",
+        });
+      } else if (
+        status === 401 ||
+        serverMsg.toLowerCase().includes("invalid credentials")
+      ) {
+        setAlertPopup({
+          variant: "error",
+          title: "Incorrect Email or Password",
+          text: "The email or password you entered is incorrect. Please double-check your credentials or click 'Forgot Password?' to reset it.",
+        });
+      } else {
+        setAlertPopup({
+          variant: "error",
+          title: "Login Failed",
+          text: serverMsg || "Please check your credentials and try again.",
+        });
       }
     }
   };
 
+  const handleOtpVerifiedAutoLogin = useCallback(async () => {
+    setShowOtpPopup(false);
+    try {
+      const response = await login({
+        email: email.trim(),
+        password,
+      }).unwrap();
+      const loggedInUser = response?.data?.user;
+      if (loggedInUser) {
+        setLoginSuccessState({
+          user: loggedInUser,
+          message: "Email verified and signed in! Welcome back.",
+        });
+        return;
+      }
+    } catch (err) {
+      console.error("Auto-login after OTP verification failed:", err);
+    }
+    setVerificationSuccess(true);
+  }, [email, login, password]);
+
   const handlePasswordReset = async () => {
-    setResetValidationError("");
+    setAlertPopup(null);
 
     if (!email.trim()) {
-      setResetValidationError(
-        "Enter your email first so we can send the reset link.",
-      );
+      setAlertPopup({
+        variant: "warning",
+        title: "Email Required",
+        text: "Enter your registered email first so we can send your password reset link.",
+      });
       return;
     }
 
@@ -95,39 +172,6 @@ export default function Login() {
       console.error("Password reset email failed:", err);
     }
   };
-
-  useEffect(() => {
-    if (isSuccess || isError) {
-      const timer = setTimeout(() => {
-        reset();
-      }, 2000);
-      return () => clearTimeout(timer);
-    }
-  }, [isSuccess, isError, reset]);
-
-  useEffect(() => {
-    if (verificationSuccess) {
-      const timer = setTimeout(() => {
-        setVerificationSuccess(false);
-      }, 4000);
-      return () => clearTimeout(timer);
-    }
-  }, [verificationSuccess]);
-
-  useEffect(() => {
-    if (isResetLinkSuccess || isResetLinkError || resetValidationError) {
-      const timer = setTimeout(() => {
-        resetPasswordLinkRequest();
-        setResetValidationError("");
-      }, 4000);
-      return () => clearTimeout(timer);
-    }
-  }, [
-    isResetLinkSuccess,
-    isResetLinkError,
-    resetValidationError,
-    resetPasswordLinkRequest,
-  ]);
 
   return (
     <AuthShell activeTab="login">
@@ -140,7 +184,7 @@ export default function Login() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -225,41 +269,60 @@ export default function Login() {
         </Link>
       </p>
 
-      {isError && !showOtpPopup && (
+      {alertPopup && !showOtpPopup && (
         <ErrorAlert
-          title="Login failed!"
-          text={
-            error?.data?.message ||
-            "Please check your credentials and try again."
-          }
+          variant={alertPopup.variant}
+          title={alertPopup.title}
+          text={alertPopup.text}
+          onClose={() => {
+            setAlertPopup(null);
+            reset();
+          }}
         />
       )}
-      {isSuccess && (
-        <SuccessAlert title={data?.message || "Login successful!"} />
-      )}
+
+      <LoginSuccessPopup
+        open={Boolean(loginSuccessState)}
+        user={loginSuccessState?.user}
+        message={loginSuccessState?.message}
+        onContinue={completeLoginRedirect}
+      />
+
       <OtpVerifyPopup
         open={showOtpPopup}
-        email={email}
-        onVerified={() => {
-          setShowOtpPopup(false);
-          setVerificationSuccess(true);
-        }}
+        email={email.trim()}
+        onVerified={handleOtpVerifiedAutoLogin}
         onClosed={() => setShowOtpPopup(false)}
       />
+
       {verificationSuccess && (
-        <SuccessAlert title="Email verified successfully! Please log in to continue." />
-      )}
-      {resetValidationError && (
-        <ErrorAlert title="Email required" text={resetValidationError} />
-      )}
-      {isResetLinkError && (
-        <ErrorAlert
-          title="Reset email failed!"
-          text={resetLinkError?.data?.message || "Please try again."}
+        <SuccessAlert
+          title="Email Verified!"
+          text="Your email has been verified. Please sign in to continue."
+          onClose={() => setVerificationSuccess(false)}
         />
       )}
+
+      {isResetLinkError && (
+        <ErrorAlert
+          title="Reset Email Failed"
+          text={
+            resetLinkError?.data?.message ||
+            "Could not send password reset email. Please try again."
+          }
+          onClose={() => resetPasswordLinkRequest()}
+        />
+      )}
+
       {isResetLinkSuccess && (
-        <SuccessAlert title={resetLinkData?.message || "Reset link sent!"} />
+        <SuccessAlert
+          title="Reset Link Sent!"
+          text={
+            resetLinkData?.message ||
+            "Check your email inbox for instructions to reset your password."
+          }
+          onClose={() => resetPasswordLinkRequest()}
+        />
       )}
     </AuthShell>
   );
