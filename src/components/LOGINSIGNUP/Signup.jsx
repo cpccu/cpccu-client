@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useDispatch } from "react-redux";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -15,9 +16,15 @@ import {
 } from "lucide-react";
 import AuthShell from "@/components/LOGINSIGNUP/AuthShell";
 import InputBox from "@/components/LOGINSIGNUP/InputBox";
-import { useRegisterMutation } from "@/features/auth/authApi";
+import {
+  useRegisterMutation,
+  useLoginMutation,
+} from "@/features/auth/authApi";
+import { setCredentials } from "@/features/auth/authSlice";
 import ErrorAlert from "../ALERT/ErrorAlert";
+import SuccessAlert from "../ALERT/SuccessAlert";
 import OtpVerifyPopup from "../ALERT/OtpVerifyPopup";
+import LoginSuccessPopup from "../ALERT/LoginSuccessPopup";
 import PasswordStrength from "@/components/LOGINSIGNUP/PasswordStrength";
 import { validatePassword } from "@/lib/password-validation";
 import {
@@ -26,10 +33,14 @@ import {
   normalizeStudentId,
 } from "@/lib/id-validation";
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function Signup() {
   const router = useRouter();
-  const [register, { isLoading, isError, isSuccess, error, reset }] =
+  const dispatch = useDispatch();
+  const [register, { isLoading, isError, error, reset }] =
     useRegisterMutation();
+  const [login] = useLoginMutation();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -38,91 +49,52 @@ export default function Signup() {
   const [uniID, setUniID] = useState("");
   const [batch, setBatch] = useState("");
   const [showOtpPopup, setShowOtpPopup] = useState(false);
-  const [validationError, setValidationError] = useState("");
-  const [registeredUserId, setRegisteredUserId] = useState("");
+  const [alertPopup, setAlertPopup] = useState(null);
   const [emailFieldError, setEmailFieldError] = useState("");
   const [uniIDFieldError, setUniIDFieldError] = useState("");
+  const [batchFieldError, setBatchFieldError] = useState("");
+  const [autoLoginState, setAutoLoginState] = useState(null);
+  const [fallbackVerifiedNotice, setFallbackVerifiedNotice] = useState(false);
+  const isCompletingAuthRef = useRef(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setValidationError("");
-    setEmailFieldError("");
+  const handleUniIDChange = (raw) => {
+    const rawStr = String(raw || "");
+    const digitsOnly = rawStr.replace(/\D/g, "");
+    setUniID(digitsOnly);
+
+    if (/\D/.test(rawStr)) {
+      setUniIDFieldError("Numbers only (6–20 digits).");
+      return;
+    }
+
     setUniIDFieldError("");
+  };
 
-    if (password !== confirmPass) {
-      setValidationError("Passwords do not match!");
-      return;
-    }
+  const handleBatchChange = (raw) => {
+    const digitsOnly = String(raw || "").replace(/\D/g, "");
+    setBatch(digitsOnly);
 
-    const normalizedUni = normalizeStudentId(uniID);
-    if (!normalizedUni) {
-      setValidationError("University ID is required.");
-      return;
-    }
-    if (detectScientificNotation(uniID)) {
-      setValidationError(
-        "University ID cannot be in scientific notation. Please re-enter the full ID.",
-      );
-      return;
-    }
-    if (!isValidStudentId(uniID)) {
-      setValidationError(
-        "University ID must be digits only (6–20 characters, no symbols or spaces).",
-      );
+    if (/\D/.test(String(raw || ""))) {
+      setBatchFieldError("Numbers only (e.g., 60).");
       return;
     }
 
-    const passwordValidation = validatePassword(password);
-    if (!passwordValidation.isValid) {
-      setValidationError(
-        `Password is too weak: ${passwordValidation.errors.join(", ")}.`,
-      );
+    if (digitsOnly && Number(digitsOnly) <= 0) {
+      setBatchFieldError("Enter a valid batch number.");
       return;
     }
 
-    try {
-      const userData = {
-        email,
-        password,
-        confirm_password: confirmPass,
-        fullName,
-        uniID: normalizedUni,
-        batch: String(batch).trim(),
-      };
-      const response = await register(userData).unwrap();
-      const userId =
-        response?.data?.user?._id ?? response?.data?._id ?? response?._id;
-      if (!userId) {
-        console.warn(
-          "Registration succeeded but user ID was missing from response.",
-        );
-      }
-      setRegisteredUserId(userId || "");
-      setShowOtpPopup(true);
-    } catch (err) {
-      console.error("Registration failed:", err);
-      const data = err?.data || err?.originalError || {};
-      const fieldErrors = data.errors || {};
-      const emailMsg =
-        fieldErrors.email ||
-        (typeof data.message === "string" &&
-        data.message.toLowerCase().includes("email")
-          ? data.message
-          : "");
-      const uniMsg =
-        fieldErrors.uniID ||
-        (typeof data.message === "string" &&
-        data.message.toLowerCase().includes("uni")
-          ? data.message
-          : "");
-      if (emailMsg) setEmailFieldError(emailMsg);
-      if (uniMsg) setUniIDFieldError(uniMsg);
-    }
+    setBatchFieldError("");
   };
 
   const handleEmailBlur = () => {
-    if (!email.trim()) {
+    const trimmed = email.trim();
+    if (!trimmed) {
       setEmailFieldError("Email address is required.");
+      return;
+    }
+    if (!EMAIL_RE.test(trimmed)) {
+      setEmailFieldError("Please enter a valid email address.");
       return;
     }
     setEmailFieldError("");
@@ -148,15 +120,228 @@ export default function Signup() {
     setUniIDFieldError("");
   };
 
-  useEffect(() => {
-    if ((isSuccess || validationError) && !showOtpPopup) {
-      const timer = setTimeout(() => {
-        reset();
-        setValidationError("");
-      }, 4000);
-      return () => clearTimeout(timer);
+  const handleBatchBlur = () => {
+    const trimmed = batch.trim();
+    if (!trimmed) {
+      setBatchFieldError("Batch number is required.");
+      return;
     }
-  }, [isSuccess, validationError, showOtpPopup, reset]);
+    if (!/^\d+$/.test(trimmed) || Number(trimmed) <= 0) {
+      setBatchFieldError(
+        "You have entered an invalid batch number (numbers only, e.g., 60).",
+      );
+      return;
+    }
+    setBatchFieldError("");
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setAlertPopup(null);
+    setEmailFieldError("");
+    setUniIDFieldError("");
+    setBatchFieldError("");
+    reset();
+
+    if (!fullName.trim()) {
+      setAlertPopup({
+        variant: "warning",
+        title: "Full Name Required",
+        text: "Please enter your full name to create your CPCCU account.",
+      });
+      return;
+    }
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !EMAIL_RE.test(trimmedEmail)) {
+      setEmailFieldError("Please enter a valid email address.");
+      setAlertPopup({
+        variant: "error",
+        title: "Invalid Email Address",
+        text: "Please enter a valid email address (for example, name@example.com).",
+      });
+      return;
+    }
+
+    const normalizedUni = normalizeStudentId(uniID);
+    if (!normalizedUni) {
+      setUniIDFieldError("Student ID is required.");
+      setAlertPopup({
+        variant: "warning",
+        title: "City University ID Required",
+        text: "Please enter your City University Student ID (6–20 digits).",
+      });
+      return;
+    }
+    if (detectScientificNotation(uniID)) {
+      setUniIDFieldError("Student ID cannot be in scientific notation.");
+      setAlertPopup({
+        variant: "error",
+        title: "Invalid City University ID",
+        text: "University ID cannot be in scientific notation. Please enter the full ID.",
+      });
+      return;
+    }
+    if (!isValidStudentId(uniID)) {
+      setUniIDFieldError(
+        "Student ID must be 6–20 digits only (no symbols or spaces).",
+      );
+      setAlertPopup({
+        variant: "error",
+        title: "Invalid City University ID",
+        text: "University ID must contain digits only (6–20 numbers, no letters, symbols, or spaces).",
+      });
+      return;
+    }
+
+    const trimmedBatch = String(batch).trim();
+    if (!trimmedBatch) {
+      setBatchFieldError("Batch number is required.");
+      setAlertPopup({
+        variant: "warning",
+        title: "Batch Number Required",
+        text: "Please enter your batch number using digits only (for example, 60).",
+      });
+      return;
+    }
+    if (!/^\d+$/.test(trimmedBatch) || Number(trimmedBatch) <= 0) {
+      setBatchFieldError("Invalid batch number. Numbers only.");
+      setAlertPopup({
+        variant: "error",
+        title: "Invalid Batch Number",
+        text: "You have entered an invalid batch number. Please enter numbers only (e.g., 60).",
+      });
+      return;
+    }
+
+    const passwordValidation = validatePassword(password);
+    if (!passwordValidation.isValid) {
+      setAlertPopup({
+        variant: "warning",
+        title: "Weak Password",
+        text: `Please strengthen your password. Missing: ${passwordValidation.errors.join(", ")}.`,
+      });
+      return;
+    }
+
+    if (password !== confirmPass) {
+      setAlertPopup({
+        variant: "warning",
+        title: "Passwords Do Not Match",
+        text: "Your password and confirm password do not match. Please enter the exact same password in both fields.",
+      });
+      return;
+    }
+
+    try {
+      const userData = {
+        email: trimmedEmail,
+        password,
+        confirm_password: confirmPass,
+        fullName: fullName.trim(),
+        uniID: normalizedUni,
+        batch: trimmedBatch,
+      };
+      await register(userData).unwrap();
+      setShowOtpPopup(true);
+    } catch (err) {
+      console.error("Registration failed:", err);
+      const data = err?.data || err?.originalError || {};
+      const rawErrors = data.errors;
+
+      let emailMsg = "";
+      let uniMsg = "";
+      let batchMsg = "";
+
+      if (Array.isArray(rawErrors)) {
+        emailMsg = rawErrors.find((item) => item?.field === "email")?.message || "";
+        uniMsg = rawErrors.find((item) => item?.field === "uniID")?.message || "";
+        batchMsg = rawErrors.find((item) => item?.field === "batch")?.message || "";
+      } else if (rawErrors && typeof rawErrors === "object") {
+        emailMsg = rawErrors.email || "";
+        uniMsg = rawErrors.uniID || "";
+        batchMsg = rawErrors.batch || "";
+      }
+
+      if (!emailMsg && typeof data.message === "string" && data.message.toLowerCase().includes("email")) {
+        emailMsg = data.message;
+      }
+      if (!uniMsg && typeof data.message === "string" && (data.message.toLowerCase().includes("uni") || data.message.toLowerCase().includes("student id"))) {
+        uniMsg = data.message;
+      }
+      if (!batchMsg && typeof data.message === "string" && data.message.toLowerCase().includes("batch")) {
+        batchMsg = data.message;
+      }
+
+      if (emailMsg) setEmailFieldError(emailMsg);
+      if (uniMsg) setUniIDFieldError(uniMsg);
+      if (batchMsg) setBatchFieldError(batchMsg);
+
+      const detailedMessage =
+        [emailMsg, uniMsg, batchMsg].filter(Boolean).join(" ") ||
+        data.message ||
+        "Please check your details and try again.";
+
+      setAlertPopup({
+        variant: "error",
+        title: "Registration Failed",
+        text: detailedMessage,
+      });
+    }
+  };
+
+  const completeAutoLogin = useCallback(() => {
+    if (!autoLoginState?.user || isCompletingAuthRef.current) return;
+    isCompletingAuthRef.current = true;
+    const verifiedUser = autoLoginState.user;
+
+    dispatch(
+      setCredentials({
+        user: verifiedUser,
+      }),
+    );
+
+    router.push(`/profile/${verifiedUser?.uniID || verifiedUser._id}`);
+  }, [autoLoginState, dispatch, router]);
+
+  const handleOtpVerified = useCallback(async () => {
+    setShowOtpPopup(false);
+    try {
+      const response = await login({
+        email: email.trim(),
+        password,
+      }).unwrap();
+      const loggedInUser = response?.data?.user;
+
+      if (loggedInUser) {
+        setAutoLoginState({
+          user: loggedInUser,
+          message: "Account verified and signed in! Welcome to CPCCU.",
+        });
+        return;
+      }
+    } catch (err) {
+      console.error("Auto-login after OTP verification failed:", err);
+    }
+
+    // Fallback if auto-login could not complete automatically
+    setFallbackVerifiedNotice(true);
+  }, [email, login, password]);
+
+  useEffect(() => {
+    if (uniIDFieldError === "Numbers only (6–20 digits).") {
+      const t = setTimeout(() => setUniIDFieldError(""), 2500);
+      return () => clearTimeout(t);
+    }
+  }, [uniIDFieldError]);
+
+  useEffect(() => {
+    if (!batchFieldError) return;
+    if (batchFieldError === "Numbers only (e.g., 60).") {
+      const t = setTimeout(() => setBatchFieldError(""), 2500);
+      return () => clearTimeout(t);
+    }
+  }, [batchFieldError]);
 
   return (
     <AuthShell activeTab="signup">
@@ -167,7 +352,7 @@ export default function Signup() {
         <p className="mb-5 text-sm text-[#64748B]">Sign up to join CPCCU</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -200,7 +385,10 @@ export default function Signup() {
             icon={Mail}
             maxLength={254}
             data={email}
-            setData={setEmail}
+            setData={(val) => {
+              setEmail(val);
+              if (emailFieldError) setEmailFieldError("");
+            }}
             autoComplete="email"
             invalid={Boolean(emailFieldError)}
             onBlur={handleEmailBlur}
@@ -230,6 +418,7 @@ export default function Signup() {
             <InputBox
               type="text"
               inputMode="numeric"
+              pattern="[0-9]*"
               title="City University ID"
               id="userUniID"
               placeholder="City University ID"
@@ -238,7 +427,7 @@ export default function Signup() {
               compact
               className="text-[13px] sm:text-sm"
               data={uniID}
-              setData={setUniID}
+              setData={handleUniIDChange}
               invalid={Boolean(uniIDFieldError)}
               onBlur={handleUniIDBlur}
             />
@@ -256,19 +445,37 @@ export default function Signup() {
               )}
             </AnimatePresence>
           </div>
-          <InputBox
-            type="text"
-            inputMode="numeric"
-            title="Batch No."
-            id="userBatch"
-            placeholder="Batch No."
-            icon={Hash}
-            maxLength={10}
-            compact
-            className="text-[13px] sm:text-sm"
-            data={batch}
-            setData={setBatch}
-          />
+          <div className="flex flex-col gap-1.5">
+            <InputBox
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              title="Batch No."
+              id="userBatch"
+              placeholder="Batch No."
+              icon={Hash}
+              maxLength={6}
+              compact
+              className="text-[13px] sm:text-sm"
+              data={batch}
+              setData={handleBatchChange}
+              invalid={Boolean(batchFieldError)}
+              onBlur={handleBatchBlur}
+            />
+            <AnimatePresence>
+              {batchFieldError && (
+                <motion.p
+                  role="alert"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  className="text-xs font-semibold text-red-600"
+                >
+                  {batchFieldError}
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </div>
         </motion.div>
 
         <motion.div
@@ -360,24 +567,42 @@ export default function Signup() {
         </Link>
       </p>
 
-      {validationError && (
-        <ErrorAlert title="Validation Error" text={validationError} />
-      )}
-      {isError && (
+      {alertPopup && (
         <ErrorAlert
-          title="Registration failed!"
-          text={error?.data?.message || "Please check your details."}
+          variant={alertPopup.variant}
+          title={alertPopup.title}
+          text={alertPopup.text}
+          onClose={() => {
+            setAlertPopup(null);
+            if (isError) reset();
+          }}
         />
       )}
+
       <OtpVerifyPopup
         open={showOtpPopup}
-        email={email}
-        onVerified={() => {
-          setShowOtpPopup(false);
-          router.push("/login");
-        }}
+        email={email.trim()}
+        onVerified={handleOtpVerified}
         onClosed={() => setShowOtpPopup(false)}
       />
+
+      <LoginSuccessPopup
+        open={Boolean(autoLoginState)}
+        user={autoLoginState?.user}
+        message={autoLoginState?.message}
+        onContinue={completeAutoLogin}
+      />
+
+      {fallbackVerifiedNotice && (
+        <SuccessAlert
+          title="Email Verified!"
+          text="Your email is verified. Please sign in to continue."
+          onClose={() => {
+            setFallbackVerifiedNotice(false);
+            router.push("/login");
+          }}
+        />
+      )}
     </AuthShell>
   );
 }

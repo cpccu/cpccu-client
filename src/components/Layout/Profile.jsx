@@ -1601,6 +1601,7 @@ export default function Profile({ user, isOwnProfile }) {
           }}
           onCropComplete={uploadCroppedImage}
           isUploading={isImageUploading}
+          uploadProgress={uploadProgress}
         />
       )}
 

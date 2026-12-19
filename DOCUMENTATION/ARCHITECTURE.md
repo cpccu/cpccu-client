@@ -29,7 +29,7 @@ This document describes the current architecture of the `cpccu-client` repositor
 | Command Palette | cmdk |
 | OTP Input | input-otp |
 | Image Crop | react-easy-crop |
-| Upload | upload-js (Cloudinary) |
+| Upload | Cloudinary via backend upload endpoint |
 | Scroll | react-scroll, react-scroll-trigger |
 | Panels | react-resizable-panels |
 | Counters | react-countup |
