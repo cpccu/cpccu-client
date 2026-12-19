@@ -32,9 +32,9 @@ Bun variants also exist: `bun-dev`, `bun-build`, `bun-start`.
 - **React 19**, **Tailwind CSS 4**
 - **Redux Toolkit + RTK Query** for state management and API layer
 - **Radix UI** unstyled primitives (shadcn-style components in `src/components/ui/`)
-- **Framer Motion** for animations
+- **Framer Motion + GSAP** for UI transitions, spring micro-interactions, `otp-twofold` choreography, and avatar cloud upload effects
 - **Zod** for validation
-- **Sonner** + **SweetAlert2** for notifications
+- **Portal alerts (`ErrorAlert`, `SuccessAlert`, `LoginSuccessPopup`, `OtpVerifyPopup`)** + **Sonner** + **SweetAlert2** for notifications
 - **Recharts** for admin dashboard charts
 - **Embla Carousel** for homepage carousels
 - **date-fns** + **React Day Picker** for dates
@@ -62,8 +62,11 @@ src/
     Global/             # Header, NavBar, Footer, GoToTop, Pagination, SideProfile
     Layout/             # Profile.jsx (active), JobPipeline.jsx, Home, Blog, Contact, Event, Gallery,
                         #   AboutLayout/... — Profile1.jsx is UNUSED legacy
-    [Domain folders]    # ABOUT, ADMIN, ALERT, BLOG, CONTACT, CONTRIBUTORS, DONATORS, EVENT,
-                        #   GALLERY, HOME, JobPipeline, LOGINSIGNUP, BOOTCAMPLEADERBOARD
+    [Domain folders]    # ABOUT, ADMIN, ALERT (ErrorAlert, SuccessAlert, LoginSuccessPopup,
+                        #   OtpVerifyPopup, otp-twofold/), BLOG, CONTACT, CONTRIBUTORS,
+                        #   DONATORS, EVENT, GALLERY, HOME, JobPipeline, LOGINSIGNUP
+                        #   (AuthShell, Login, Signup, InputBox, PasswordStrength, ResetPassword),
+                        #   BOOTCAMPLEADERBOARD
     ui/                 # shadcn/ui-style components (Radix UI primitives)
     admin-*.jsx         # Admin-specific components (admin-layout, admin-sidebar, admin-data-table, ...)
   Context/              # Scroll section contexts: BlogScroll, ContactScroll, EventScroll, GalleryScroll, OurMessionScroll
@@ -89,15 +92,17 @@ scripts/                # update_contributors.py
 
 - **Single base API**: `src/services/baseApi.js` with tag types:
   ```
-  ['Auth', 'Users', 'Posts', 'Projects', 'PublicContent', 'AdminOverview',
-   'AdminMembers', 'AdminContent', 'AdminContributors', 'AdminStatistics',
-   'AdminCertificates', 'AdminSystemSettings', 'AdminRoles']
+  ['Auth', 'Users', 'Posts', 'Projects', 'PublicContent', 'Participation',
+   'AdminOverview', 'AdminMembers', 'AdminContent', 'AdminContributors',
+   'AdminStatistics', 'AdminCertificates', 'AdminEventRankings',
+   'CertificateTemplates', 'MyCertificates', 'AdminCertificateOptions',
+   'AdminSystemSettings', 'AdminRoles', 'Signatories']
   ```
   Feature API files (e.g., `features/auth/authApi.js`) extend it via `baseApi.injectEndpoints()`.
 - **Redux slices** live alongside their APIs in `features/<name>/`.
 - **Active store** (`src/app/redux/store.js`) registers: `api` (baseApi), `publicApi` (public certificate API), `auth`, `certificate`. `serializableCheck` is disabled.
 - `userSlice.js`, `memberSlice.js`, `postSlice.js` exist in `features/` but are **not registered** in the store.
-- **Auth hydration**: `ProviderWrapper` reads `token` from localStorage on mount, calls `useGetCurrentUserQuery` if a token exists, then dispatches `setCredentials` or `clearCredentials`, and finally `setHydrated`.
+- **Auth hydration**: `ProviderWrapper` (`AuthHydrator`) removes any legacy `localStorage` `token`/`user` items on mount, calls `useGetCurrentUserQuery()` unconditionally (`credentials: 'include'`), dispatches `setCredentials` or `clearCredentials`, and finally `setHydrated`.
 - API base URL: `NEXT_PUBLIC_API_BASE_URL` env var, defaults to `http://localhost:5000/api/v1`.
 - **Public certificate API** (`publicApi`): separate `createApi` instance at the base URL without the `/api/v1` suffix, for unauthenticated `/verify/:certificateId`.
 
@@ -117,9 +122,11 @@ scripts/                # update_contributors.py
 
 ### Auth & Security
 
-- Single access token stored in **localStorage** (`token`), sent as `Authorization: Bearer <token>` with `credentials: 'include'`.
-- **No refresh-token and no Google OAuth flow exists on the frontend** — do not document or assume otherwise. (`GET /auth/refresh-token` exists on the backend but is never called by this app.)
-- **Email verification is enforced by the backend.** Unverified login returns `403` with the error code `EMAIL_NOT_VERIFIED`; `Login.jsx` detects the code and reopens the OTP popup (`OtpVerifyPopup`) without storing credentials. Backend enforcement is the security authority — do not implement client-side-only verification gates.
+- **`httpOnly` cookie sessions (`credentials: 'include'`)** — no `localStorage` token and no `Authorization: Bearer` header (`authSlice` stores `{ user, loading, error, hydrated }`).
+- **No client-side refresh-token call and no Google OAuth flow exists on the frontend** — do not document or assume otherwise. (`GET /auth/refresh-token` exists on the backend but is never called directly by this app; cookie renewal is handled server-side.)
+- **Email verification is enforced by the backend.** Unverified login returns `403` with the error code `EMAIL_NOT_VERIFIED`; `Login.jsx` detects the code and opens the GSAP split-pill OTP popup (`OtpVerifyPopup` → `otp-twofold`, 6-digit numeric-only). Upon successful OTP verification in either `Signup.jsx` or `Login.jsx`, the client automatically calls `useLoginMutation`, shows `LoginSuccessPopup`, and redirects to `/profile/[id]`. Backend enforcement is the security authority — do not implement client-side-only verification gates.
+- `Signup.jsx` strips non-digits on both `uniID` and `batch`, uses `noValidate`, and surfaces portal `ErrorAlert` popups (`error` / `warning` variants) matching the blue/navy UI palette.
+- **CI dependency lockfile**: `.github/workflows/security-audit.yml` runs `npm ci` + `npm audit --audit-level=moderate` on Node 26 (`.npmrc` configures `allow-remote=root` for SheetJS `xlsx`). Keep `package-lock.json` synced without `--legacy-peer-deps`.
 - `src/proxy.ts` is the Next.js 16 proxy (middleware) applying CSP (production only), X-Frame-Options DENY, HSTS, Referrer-Policy, Permissions-Policy, and COOP/COEP/CORP headers.
 
 ### Admin Roles

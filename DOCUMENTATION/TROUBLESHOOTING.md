@@ -28,18 +28,18 @@ Real problems you are likely to hit with the CPCCU platform, based on the actual
 
 ## 3. Verification popup issues
 
-- **"Invalid OTP"** — OTPs are exactly 6 numeric digits and expire after 2 minutes; use the latest email. The popup's 6 boxes accept letters too, but the backend only generates digits.
+- **"Invalid OTP"** — OTPs are exactly 6 numeric digits and expire after 2 minutes; use the latest email. The `OtpTwofold` input enforces 6 numeric digits (non-digit characters are stripped automatically) and tracks verification attempts.
 - **"OTP has expired" (`419`)** — request a resend (button appears after the 60s countdown).
-- **Popup won't open after signup** — signup triggers the popup via `OtpVerifyPopup` in `src/components/LOGINSIGNUP/Signup.jsx`. If you closed it, resend from the login screen: attempt login with the unverified account → the backend returns `403 EMAIL_NOT_VERIFIED` → `Login.jsx` reopens the popup automatically.
+- **Popup won't open after signup** — signup triggers the portal `OtpVerifyPopup` (`src/components/ALERT/OtpVerifyPopup.js` wrapping `otp-twofold/OtpTwofold.jsx`) in `src/components/LOGINSIGNUP/Signup.jsx`. If you closed it, resend from the login screen: attempt login with the unverified account → the backend returns `403 EMAIL_NOT_VERIFIED` → `Login.jsx` opens the OTP popup automatically and completes login automatically after verification.
 
 ## 4. Login fails with "Please verify your email to continue"
 
-This is **by design** — the backend enforces email verification (`403` + code `EMAIL_NOT_VERIFIED`) and issues no session for unverified accounts. Complete the OTP verification (popup should open automatically), then log in again. This is the current security contract — do not weaken it client-side.
+This is **by design** — the backend enforces email verification (`403` + code `EMAIL_NOT_VERIFIED`) and issues no session for unverified accounts. Complete the 6-digit OTP verification in the popup that opens automatically, and `Login.jsx` will automatically log you into `/profile/[id]`. This is the current security contract — do not weaken it client-side.
 
 ## 5. Session / token issues
 
-- **"Session expired" / redirected to login after refresh** — the frontend stores only the access token in `localStorage` (`token`). On app load, `ProviderWrapper` validates it via `GET /users/user`; if invalid, credentials are cleared. Log in again.
-- **No auto-refresh on the frontend** — there is no refresh-token flow in this repo. The backend renews the access-token cookie transparently for cookie-based requests, but the `localStorage` bearer token is not refreshed. If you need longer sessions, that's a planned architecture change (see [ADR.md](./ADR.md#adr-012--future-decisions-planned-not-implemented)).
+- **"Session expired" / redirected to login after refresh** — the frontend relies on backend `httpOnly` session cookies (`credentials: 'include'`). On app mount, `ProviderWrapper` (`AuthHydrator`) clears legacy `localStorage` `token`/`user` keys and validates the session via `GET /users/user`; if invalid or missing (e.g., third-party cookies blocked in production when frontend and backend are on different origins), auth state is cleared. Log in again.
+- **No explicit client refresh endpoint** — this repo never calls `GET /auth/refresh-token` directly; the backend handles `httpOnly` cookie renewal transparently on authenticated requests.
 
 ## 6. Admin panel problems
 
@@ -76,6 +76,7 @@ The workflow commits `data/contributors.json` directly to `release`. If the JSON
 - **`npm run build` fails on image domains** — `next.config.mjs` allows all remote patterns; if you add a new image host, verify it's reachable over HTTPS (CSP `img-src` in `src/proxy.ts` allows `https:`).
 - **`npm run lint` doesn't run at all** — `next lint` was removed in Next.js 16, and the installed ESLint 10 needs a flat config (`eslint.config.js`) while the repo only has `.eslintrc.cjs`. This is a pre-existing toolchain issue, not your code — verify with `npm run build` instead until the repo migrates to flat config.
 - **CSP blocks a new external origin at runtime** — update `connect-src` in `src/proxy.ts` (production CSP) when adding new API/font/CDN origins.
+- **`npm ci` fails in GitHub Actions (`security-audit.yml`)** — CI runs `npm ci` + `npm audit --audit-level=moderate` on Node 26 using `.npmrc` (`allow-remote=root` for SheetJS `xlsx`). Whenever `package.json` changes, regenerate `package-lock.json` via `npm install --package-lock-only` **without** `--legacy-peer-deps` and verify `npm ci --dry-run` passes.
 
 ## 11. Misc
 

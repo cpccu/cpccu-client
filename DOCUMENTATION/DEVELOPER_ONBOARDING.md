@@ -42,6 +42,8 @@ cd cpccu-client
 npm install        # or: bun install
 ```
 
+> Note: Keep `package-lock.json` synced without `--legacy-peer-deps` (`npm install --package-lock-only`); `.npmrc` configures `allow-remote=root` for SheetJS `xlsx`, and `.github/workflows/security-audit.yml` runs `npm ci` + `npm audit --audit-level=moderate`.
+
 ## 5. Environment variables
 
 Create `.env` in the project root (copy of `.env.sample`):
@@ -88,7 +90,7 @@ The backend refuses to start without Cloudinary + Firebase credentials and needs
 
 - Keep `NEXT_PUBLIC_API_BASE_URL` pointing at the backend (`http://localhost:5000/api/v1` locally — match it to whatever `PORT` the backend is actually running on).
 - The backend's CORS allow-list already includes `http://localhost:3000`.
-- Authentication cookies require HTTPS + `credentials: 'include'` (already set in `src/services/baseApi.js`); locally, the access token in `localStorage` is what actually drives sessions.
+- Authentication relies on backend `httpOnly` cookies with `credentials: 'include'` (already set in `src/services/baseApi.js`) — no `localStorage` JWT or `Authorization: Bearer` header is used. Production requires HTTPS + `SameSite=None` cookies and the frontend origin in the backend CORS allow-list.
 
 ## 9. Database requirements
 
@@ -111,10 +113,10 @@ You can develop the frontend without any of these if the backend is up — featu
 
 To test the full auth lifecycle:
 
-1. **Register** at `/signup` — the backend emails a 6-digit OTP (check the backend logs/console or your mailbox; locally you can read the email HTML from the Resend call).
-2. **Verify** in the popup → account becomes `isValid: true`, welcome email fires.
-3. **Login** at `/login`.
-4. Try logging in **before** verifying → expect the backend's `403 EMAIL_NOT_VERIFIED` and the OTP popup reopening. This is the backend-enforced verification flow — don't "fix" it client-side.
+1. **Register** at `/signup` (note: `City University ID` and `Batch No.` accept digits only) — the backend emails a 6-digit OTP (check the backend logs/console or your mailbox; locally you can read the email HTML from the Resend call).
+2. **Verify** in the GSAP split-pill `OtpVerifyPopup` (`otp-twofold`) → account becomes `isValid: true`, welcome email fires, and the client **automatically logs in**, shows `LoginSuccessPopup`, and redirects to `/profile/[id]`.
+3. **Login** at `/login` (reuses `AuthShell` with responsive hero WebP backgrounds).
+4. Try logging in **before** verifying → expect the backend's `403 EMAIL_NOT_VERIFIED` and the OTP popup opening automatically (completing OTP there also logs you in automatically). This is the backend-enforced verification flow — don't "fix" it client-side.
 
 Useful URLs: `/login`, `/signup`, `/reset-password/[code]/[token]`, `/profile/[uniID]`, `/admin` (admin/moderator/mentor roles only).
 
@@ -153,7 +155,7 @@ npm run build && npm run start
 
 ## 15. Debugging
 
-- **Network tab**: all API traffic goes to `NEXT_PUBLIC_API_BASE_URL` with `Authorization: Bearer <token>`.
+- **Network tab**: all API traffic goes to `NEXT_PUBLIC_API_BASE_URL` with `credentials: 'include'` (`httpOnly` session cookies attached by the browser).
 - **Redux DevTools**: RTK Query cache + auth state under `state.api` / `state.auth`.
 - **Backend logs**: LogSphere dashboard at `http://localhost:<PORT>/logs` (3000 by default — use whatever port the backend runs on).
 - If pages show fallback JSON instead of live data, the corresponding backend collection is empty or the API call failed (check the Network tab).
@@ -175,7 +177,7 @@ npm run build && npm run start
 
 | I want to change… | Look here |
 | :--- | :--- |
-| Login / signup / OTP | `src/app/login`, `src/app/signup`, `src/components/LOGINSIGNUP/`, `src/components/ALERT/OtpVerifyPopup.js` |
+| Login / signup / OTP / alerts | `src/app/login`, `src/app/signup`, `src/components/LOGINSIGNUP/`, `src/components/ALERT/` (`OtpVerifyPopup.js`, `otp-twofold/`, `LoginSuccessPopup.jsx`, `ErrorAlert.js`, `SuccessAlert.js`) |
 | Auth state / session hydration | `src/features/auth/`, `src/app/redux/` |
 | API endpoints the app calls | `src/features/*/*Api.js`, `src/services/baseApi.js` |
 | Profile page | `src/app/(main)/profile/[id]`, `src/components/Layout/Profile.jsx`, `src/components/PROFILE/` |
