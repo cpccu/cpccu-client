@@ -20,8 +20,8 @@ The Next.js frontend is deployed on Vercel with automatic deployments from the g
 | Framework Preset | Next.js (auto-detected from `package.json`) |
 | Build Command | `npm run build` (or `bun run build`) |
 | Output Directory | `.next` (default; `output: "export"` is commented out in `next.config.mjs`) |
-| Install Command | `npm install` (or `bun install`) |
-| Node Version | 20.9+ (Next.js 16 `engines` requirement) |
+| Install Command | `npm install` or `npm ci` (`.npmrc` sets `allow-remote=root` for SheetJS `xlsx`) |
+| Node Version | 20.9+ (Next.js 16 `engines` requirement; CI `security-audit.yml` runs Node 26) |
 
 `next.config.mjs` sets `reactStrictMode: true` and allows image optimization for any remote hostname (Cloudinary, ui-avatars, etc.) via `images.remotePatterns`.
 
