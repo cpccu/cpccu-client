@@ -99,6 +99,7 @@ export function Touch() {
           <input
             className="flex-1 min-w-0 bg-header/10 placeholder:capitalize outline-none px-3 text-sm placeholder:font-semibold text-white"
             type="email"
+            maxLength={254}
             placeholder="Enter your email"
             required
           />

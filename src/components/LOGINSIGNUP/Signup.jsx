@@ -33,7 +33,11 @@ import {
   normalizeStudentId,
 } from "@/lib/id-validation";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import {
+  hasAngleBrackets,
+  isValidEmail,
+  PASSWORD_MAX_LENGTH,
+} from "@/lib/input-validation";
 
 export default function Signup() {
   const router = useRouter();
@@ -93,7 +97,7 @@ export default function Signup() {
       setEmailFieldError("Email address is required.");
       return;
     }
-    if (!EMAIL_RE.test(trimmed)) {
+    if (!isValidEmail(trimmed)) {
       setEmailFieldError("Please enter a valid email address.");
       return;
     }
@@ -143,7 +147,8 @@ export default function Signup() {
     setBatchFieldError("");
     reset();
 
-    if (!fullName.trim()) {
+    const trimmedName = fullName.trim();
+    if (!trimmedName) {
       setAlertPopup({
         variant: "warning",
         title: "Full Name Required",
@@ -151,9 +156,17 @@ export default function Signup() {
       });
       return;
     }
+    if (trimmedName.length < 2 || hasAngleBrackets(trimmedName)) {
+      setAlertPopup({
+        variant: "warning",
+        title: "Invalid Full Name",
+        text: "Full name must be at least 2 characters and cannot contain < or > characters.",
+      });
+      return;
+    }
 
     const trimmedEmail = email.trim();
-    if (!trimmedEmail || !EMAIL_RE.test(trimmedEmail)) {
+    if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
       setEmailFieldError("Please enter a valid email address.");
       setAlertPopup({
         variant: "error",
@@ -490,6 +503,7 @@ export default function Signup() {
             id="userPass"
             placeholder="Password"
             icon={Lock}
+            maxLength={PASSWORD_MAX_LENGTH}
             data={password}
             setData={setPassword}
             autoComplete="new-password"
@@ -510,6 +524,7 @@ export default function Signup() {
             id="userConfirmPass"
             placeholder="Confirm Password"
             icon={Lock}
+            maxLength={PASSWORD_MAX_LENGTH}
             data={confirmPass}
             setData={setConfirmPass}
             autoComplete="new-password"
