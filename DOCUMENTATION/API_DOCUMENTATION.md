@@ -11,9 +11,9 @@ This document describes the API integrations currently used by `cpccu-client`. A
 Defined in `src/services/baseApi.js`.
 
 - **Base URL**: `NEXT_PUBLIC_API_BASE_URL` (fallback: `http://localhost:5000/api/v1`)
-- **Credentials**: `include`
+- **Credentials**: `include` (`httpOnly` session cookies sent automatically on every request)
 - **Default Content-Type**: `application/json`
-- **Authorization**: `Bearer <token>` is automatically attached when `auth.token` exists
+- **Authorization**: `httpOnly` cookie-backed (no client-managed `Authorization: Bearer` header)
 - **Multipart exceptions**: `Content-Type` is intentionally not forced for:
   - `userImageUpload`
   - `uploadAdminImage`
@@ -48,7 +48,7 @@ Defined in `src/features/certificate/certificateApi.js` (separate `createApi` in
 | `/auth/reset-password` | `PATCH` | Reset password | `resetData` |
 | `/users/user` | `GET` | Fetch current authenticated user (session validation) | None |
 
-> There is **no** refresh-token endpoint and **no** Google OAuth (Firebase) flow on the frontend. The access token is stored in `localStorage` and attached as a `Bearer` token; sessions are validated by `GET /users/user` on hydration.
+> There is **no** refresh-token call and **no** Google OAuth (Firebase) flow on the frontend. Authentication relies on backend `httpOnly` cookies (`credentials: 'include'`) without `localStorage` tokens; sessions are hydrated on startup by calling `GET /users/user` unconditionally. After `POST /auth/verify-registration` succeeds in `Signup.jsx` or `Login.jsx`, the client automatically invokes `POST /auth/login` to establish the `httpOnly` session.
 
 ## 3. Users (`userApi`)
 

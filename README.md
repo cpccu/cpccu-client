@@ -14,7 +14,7 @@ The official web portal for the Competitive Programming Camp at City University.
 
 - **Homepage**: Hero section, visitor counter, mission & responsibility, upcoming events, gallery preview, contributors carousel, donators carousel, statistics counters.
 - **Member Management**: Public member directory (`/member`) with profiles, skill tracking, academic details, and admin-managed member records.
-- **Authentication**: Login, registration with email OTP verification, password reset, and persistent session hydration. Email verification is **enforced by the backend** — an unverified account cannot log in (the login page reopens the OTP popup automatically).
+- **Authentication**: Redesigned `/login` & `/signup` UI (`AuthShell` with responsive hero WebP backgrounds), numeric-only Student ID (`uniID`) & Batch (`batch`) validation, GSAP split-pill 6-digit numeric OTP verification (`otp-twofold`), automatic login upon OTP verification with animated `LoginSuccessPopup`, password reset, and `httpOnly` cookie session hydration. Email verification is **enforced by the backend** — an unverified account cannot obtain a session (`Login.jsx` reopens the OTP popup and logs the user in automatically once verified).
 - **Profile System**: Dynamic public profiles at `/profile/[id]` with Hero, About, Skills, Projects, Certificates, Contributions, Contact, and Quick Stats sections, plus owner-only edit mode.
 - **Certificate System**: Public certificate verification portal at `/certificate` with search by certificate ID / recipient name / student ID, certificate statistics, recent certificates, per-certificate detail pages (`/certificate/[certificateId]`), and a "My certificates" section for signed-in members. Certificates render in one of five templates (`classic`, `modern`, `tech`, `elegant`, `vibrant`) mirrored from the server registry, and a member can download **his own participation certificate** as a PDF generated in the browser that opens without a password and is locked against editing.
 - **Dynamic Content**: Blog posts, event pages, galleries, contributors, donators, and public site content managed via the admin panel.
@@ -58,10 +58,10 @@ The official web portal for the Competitive Programming Camp at City University.
 
 ### UI & UX
 
-- **Responsive UI**: Optimized for desktop, laptop, and mobile using Tailwind CSS, Framer Motion, and Radix UI primitives.
-- **Animations**: Framer Motion scroll animations, page transitions, and interactive effects.
-- **Toast Notifications**: Global toast system using Sonner and SweetAlert2.
-- **Image Handling**: Cloudinary-backed image uploads with react-easy-crop for profile images.
+- **Responsive UI**: Optimized for desktop, laptop, and mobile using Tailwind CSS, Framer Motion, GSAP, `Inter` + `Inria Sans` typography, and Radix UI primitives.
+- **Animations**: Framer Motion page transitions, spring micro-interactions, and GSAP choreography (`otp-twofold` OTP modal and glossy cloud avatar upload well).
+- **Notifications & Alerts**: Animated React portal popups (`ErrorAlert`, `SuccessAlert`, `LoginSuccessPopup`, `OtpVerifyPopup`), plus Sonner and SweetAlert2 where used.
+- **Image Handling**: Interactive avatar drop-well (`ImageUploadModal`) + Cloudinary-backed uploads with `react-easy-crop` and live upload progress (`ProfileImageCropModal`).
 - **Accessibility**: Radix UI primitives for accessible dialogs, dropdowns, accordions, and more.
 
 ## 🛠️ Tech Stack
@@ -75,15 +75,15 @@ The official web portal for the Competitive Programming Camp at City University.
 | Server State / Data Fetching | RTK Query |
 | Styling | Tailwind CSS 4, Tailwind CSS Animate, Tailwind Merge |
 | UI Component System | Radix UI primitives + `class-variance-authority` + `clsx` |
-| Animation | Framer Motion |
+| Animation | Framer Motion, GSAP |
 | Icons | Font Awesome, Lucide React, React Icons |
 | Forms & Validation | Zod |
 | Date Handling | date-fns, React Day Picker |
 | Charts | Recharts |
 | Carousels | Embla Carousel React |
-| Notifications | Sonner, SweetAlert2 |
+| Notifications | Custom animated portals (`ErrorAlert`, `SuccessAlert`, `LoginSuccessPopup`), Sonner, SweetAlert2 |
 | Command Palette | cmdk |
-| OTP Input | input-otp |
+| OTP Input | Custom split-pill OTP verification (`src/components/ALERT/otp-twofold/`), `input-otp` |
 | Image Crop | react-easy-crop |
 | Upload | Cloudinary via backend upload endpoint |
 | Scroll | react-scroll, react-scroll-trigger |
@@ -100,11 +100,12 @@ For a detailed explanation of the architecture, see [ARCHITECTURE.md](./DOCUMENT
 
 ```
 cpccu-client/
-├── .github/workflows/       # GitHub Actions (update-contributors.yml)
+├── .github/workflows/       # GitHub Actions (update-contributors.yml, security-audit.yml)
+├── .npmrc                   # Allows remote SheetJS (xlsx) tarball resolution in npm ci
 ├── data/                    # Static JSON content sources (fallback data)
-├── DOCUMENTATION/           # Project documentation
+├── DOCUMENTATION/           # Project docs (architecture, API, onboarding, security, ADRs)
 ├── lib/                     # Root-level shared utilities (cn.js tailwind-merge)
-├── public/                  # Static assets
+├── public/                  # Static assets (assets/auth/hero-*.webp, assets/logo/cpccu.png, ...)
 ├── scripts/                 # Utility scripts (update_contributors.py)
 ├── src/
 │   ├── app/                 # Next.js App Router pages & layouts
@@ -138,15 +139,16 @@ cpccu-client/
 │   │   ├── not-found.jsx    # 404 page
 │   │   └── ScrollToTop.jsx  # Global scroll-to-top behavior
 │   ├── components/          # Feature and shared UI components
-│   │   ├── PROFILE/         # Profile page components (ProfileHero, AboutSection,
-│   │   │                     #   SkillsSection, ProjectsSection, CertificatesSection,
-│   │   │                     #   ContributionsSection, ContactSection, QuickStats, etc.)
+│   │   ├── LOGINSIGNUP/     # AuthShell, Login, Signup, InputBox, PasswordStrength, ResetPassword
+│   │   ├── ALERT/           # Portal alerts (ErrorAlert, SuccessAlert, LoginSuccessPopup,
+│   │   │                     #   OtpVerifyPopup + otp-twofold/ GSAP split-pill OTP module)
+│   │   ├── PROFILE/         # Profile sections + ImageUploadModal & ProfileImageCropModal
 │   │   ├── CERTIFICATE/     # Certificate portal components (verify-form, stats, badges,
 │   │   │                     #   card, my-certificates, download button, templates/)
 │   │   ├── ui/              # shadcn/ui-style components (Radix UI primitives)
 │   │   ├── Global/          # Header, NavBar, Footer, GoToTop, Pagination, SideProfile
-│   │   └── [other domains]  # ABOUT, ADMIN, ALERT, BLOG, CONTACT, CONTRIBUTORS,
-│   │                         #   DONATORS, EVENT, GALLERY, HOME, JobPipeline, LOGINSIGNUP, ...
+│   │   └── [other domains]  # ABOUT, ADMIN, BLOG, CONTACT, CONTRIBUTORS,
+│   │                         #   DONATORS, EVENT, GALLERY, HOME, JobPipeline, ...
 │   ├── Context/             # Scroll-based section contexts (Blog, Contact, Event, Gallery, OurMission)
 │   ├── features/            # Redux slices and RTK Query endpoint modules
 │   │   ├── auth/            # authApi.js (RTK Query) + authSlice.js (Redux)
@@ -180,10 +182,13 @@ cpccu-client/
 
 2.  Install dependencies:
     ```bash
+    npm ci
+    # OR for local development
     npm install
     # OR
     bun install
     ```
+    > Note: GitHub Actions CI (`security-audit.yml`) runs `npm ci` followed by `npm audit --audit-level=moderate`. Whenever dependencies change, keep `package-lock.json` synced without `--legacy-peer-deps` (`npm install --package-lock-only`).
 
 3.  Set up environment variables:
     Create a `.env` file in the root directory (see `.env.sample`):
@@ -264,7 +269,7 @@ https://i.ibb.co.com/Nm3q6c0/Artboard-1.png
 - The app uses a shared public layout (`src/app/(main)/layout.jsx`) for main site pages (Header, NavBar, Footer, GoToTop) and a separate admin area under `/admin` guarded by `src/components/admin-layout.jsx`.
 - API requests are driven through RTK Query with a shared `baseApi` and a separate unauthenticated `publicApi` for public certificate verification.
 - Public content is split between static JSON data in `data/` and API-backed managed content. Admin-managed content falls back to JSON when the database is empty.
-- **Authentication**: the access token is stored in `localStorage` (`token`) and sent as a `Bearer` token via RTK Query headers (`credentials: 'include'` is also set for cookie-based flows). There is **no refresh-token or Google OAuth flow implemented on the frontend** — if the stored token becomes invalid, the session is cleared on the next `getCurrentUser` call.
+- **Authentication**: sessions use backend-issued `httpOnly` cookies sent automatically via `credentials: 'include'` on RTK Query requests (`baseApi.js`). On app mount, `AuthHydrator` (`ProviderWrapper.js`) clears any legacy `localStorage` `token`/`user` keys and calls `GET /users/user` unconditionally to hydrate `authSlice` (`{ user, loading, error, hydrated }`). There is **no refresh-token call or Google OAuth flow implemented on the frontend**; completing OTP verification in `Signup.jsx` or `Login.jsx` automatically logs the user in and redirects to `/profile/[id]`.
 - The `certificateSlise.js` filename contains a typo (`Slise` vs `Slice`) but is currently wired and working.
 - `src/features/posts/postApi.js` exists but is currently empty (posts are handled via the generic admin content API).
 - `src/app/redux/rootReducer.js` is stale (imports files that do not exist) and is **not** used by the active store (`src/app/redux/store.js`).

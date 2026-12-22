@@ -19,15 +19,15 @@ This document describes the current architecture of the `cpccu-client` repositor
 | Server State / Data Fetching | RTK Query |
 | Styling | Tailwind CSS 4, Tailwind CSS Animate, Tailwind Merge |
 | UI Component System | Radix UI primitives + `class-variance-authority` |
-| Animation | Framer Motion |
+| Animation | Framer Motion, GSAP |
 | Icons | Font Awesome, Lucide React, React Icons |
 | Validation | Zod |
 | Date Handling | date-fns, React Day Picker |
 | Charts | Recharts |
 | Carousels | Embla Carousel React |
-| Notifications | Sonner, SweetAlert2 |
+| Notifications | Portal alerts (`ErrorAlert`, `SuccessAlert`, `LoginSuccessPopup`), Sonner, SweetAlert2 |
 | Command Palette | cmdk |
-| OTP Input | input-otp |
+| OTP Input | Custom split-pill OTP verification (`otp-twofold` / GSAP), `input-otp` |
 | Image Crop | react-easy-crop |
 | Upload | Cloudinary via backend upload endpoint |
 | Scroll | react-scroll, react-scroll-trigger |
@@ -40,11 +40,12 @@ This document describes the current architecture of the `cpccu-client` repositor
 
 ```
 cpccu-client/
-├── .github/workflows/       # update-contributors.yml — daily contributor sync
+├── .github/workflows/       # update-contributors.yml (daily contributor sync), security-audit.yml (CI npm ci + audit)
+├── .npmrc                   # Sets allow-remote=root for SheetJS (xlsx) tarball in npm ci
 ├── data/                    # Static JSON content sources (fallback data)
 ├── DOCUMENTATION/           # Project docs (this file, API docs, deployment, etc.)
 ├── lib/                     # Root-level shared utilities (cn.js)
-├── public/                  # Static assets
+├── public/                  # Static assets (assets/auth/hero-*.webp, assets/logo/cpccu.png, ...)
 ├── scripts/                 # update_contributors.py
 ├── src/
 │   ├── app/                 # Next.js App Router pages & layouts
@@ -61,7 +62,7 @@ cpccu-client/
 
 ### 3.1 Root Shell
 
-- Root layout `src/app/layout.jsx` imports `globals.css`, sets global metadata (`metadataBase` = `https://www.cpccu.club`), loads the Inria Sans Google Font, and wraps the app in `ProviderWrapper` (Redux Provider + auth hydration).
+- Root layout `src/app/layout.jsx` imports `globals.css`, sets global metadata (`metadataBase` = `https://www.cpccu.club`), loads the `Inria Sans` and `Inter` Google Fonts, and wraps the app in `ProviderWrapper` (Redux Provider + auth hydration).
 - `src/app/ScrollToTop.jsx` provides global scroll-to-top behavior.
 - `src/app/not-found.jsx` renders the custom 404 page.
 
@@ -98,10 +99,12 @@ Nav visibility is data-driven from `data/global/navBar.json`, and some entries a
 
 | Route | Page |
 | --- | --- |
-| `/login` | Login page |
-| `/signup` | Registration page with OTP verification |
+| `/login` | Login page (`AuthShell` + `Login`) |
+| `/signup` | Registration page (`AuthShell` + `Signup` with OTP verification) |
 | `/reset-password/[code]/[token]` | Password reset page |
 | `/verify/[certificateId]` | Redirects to `/certificate/[certificateId]` |
+
+`/login` and `/signup` share `src/components/LOGINSIGNUP/AuthShell.jsx`, rendering responsive WebP hero artwork (`/assets/auth/hero-bg-desktop.webp` on `md:`+ and `/assets/auth/hero-mobile.webp` below `md`), `/assets/logo/cpccu.png`, Framer Motion transitions (`MotionConfig reducedMotion="user"`), animated `InputBox.jsx` fields, and `PasswordStrength.jsx`. Both `Signup.jsx` and `Login.jsx` render validation/server feedback via React portal components in `src/components/ALERT/` (`ErrorAlert.js`, `SuccessAlert.js`, `LoginSuccessPopup.jsx`, `OtpVerifyPopup.js`) to escape backdrop-filter containing blocks.
 
 ### 3.4 Admin Routes (`/admin`)
 
@@ -154,26 +157,26 @@ Middleware: `baseApi.middleware`, `publicApi.middleware`. The serializable check
 
 ```mermaid
 flowchart TD
-    A[App mounts] --> B{Token in localStorage?}
-    B -- No --> C[dispatch setHydrated]
-    B -- Yes --> D[call useGetCurrentUserQuery]
-    D --> E{Valid session?}
-    E -- Yes --> F[dispatch setCredentials user + token]
-    E -- No --> G[dispatch clearCredentials + remove localStorage]
-    G --> C
+    A[App mounts] --> B[Clear legacy localStorage token & user]
+    B --> C[call useGetCurrentUserQuery with credentials include]
+    C --> D{Valid httpOnly session?}
+    D -- Yes --> E[dispatch setCredentials user]
+    D -- No --> F[dispatch clearCredentials]
+    E --> G[dispatch setHydrated]
+    F --> G
 ```
 
-1. `AuthHydrator` reads the token from `localStorage`.
-2. If a token exists, it calls `useGetCurrentUserQuery` to validate the session.
-3. On success it dispatches `setCredentials` with the user and token.
-4. On failure it dispatches `clearCredentials` and removes the `user`/`token` localStorage items.
-5. `setHydrated` is dispatched in all cases to unblock auth-aware UI.
+1. On mount, `AuthHydrator` removes any legacy `localStorage` `token` and `user` items left from older client builds.
+2. It calls `useGetCurrentUserQuery()` unconditionally (`credentials: 'include'` attaches `httpOnly` session cookies).
+3. On success it dispatches `setCredentials({ user })`.
+4. On failure (401/unauthenticated) it dispatches `clearCredentials()`.
+5. `setHydrated()` is dispatched once the query settles to unblock auth-aware UI.
 
 ### 4.3 Slice Responsibilities
 
 | Slice | File | Registered | Purpose |
 | --- | --- | --- | --- |
-| `auth` | `src/features/auth/authSlice.js` | ✅ | `user`, `token`, `loading`, `error`, `hydrated`; `setCredentials` / `clearCredentials` / `setHydrated`; localStorage persistence |
+| `auth` | `src/features/auth/authSlice.js` | ✅ | `user`, `loading`, `error`, `hydrated`; `setCredentials` / `clearCredentials` / `setHydrated` (cookie-backed, no `token` or `localStorage`) |
 | `certificate` | `src/features/certificate/certificateSlise.js` | ✅ | Certificate search form state (`searchData`) and verification result (`result`); `setSearchData` / `setCertificateResult` / `clearCertificateResult` |
 | `users` | `src/features/users/userSlice.js` | ❌ | Exists but **not registered** in the active store |
 | `members` | `src/features/members/memberSlice.js` | ❌ | Exists but **not registered** in the active store |
@@ -190,7 +193,8 @@ flowchart TD
 Auth, Users, Posts, Projects, PublicContent, Participation,
 AdminOverview, AdminMembers, AdminContent, AdminContributors,
 AdminStatistics, AdminCertificates, AdminEventRankings,
-CertificateTemplates, MyCertificates, AdminCertificateOptions, AdminSystemSettings, AdminRoles
+CertificateTemplates, MyCertificates, AdminCertificateOptions,
+AdminSystemSettings, AdminRoles, Signatories
 ```
 
 > ⚠️ Code quirk: `memberApi.js` provides a `Members` tag, but `Members` is **not** declared in `baseApi.tagTypes`.
@@ -232,30 +236,31 @@ CertificateTemplates, MyCertificates, AdminCertificateOptions, AdminSystemSettin
 
 ## 6. Authentication
 
-The frontend uses a **single access-token** JWT flow (there is no refresh-token or Google OAuth flow on the frontend):
+The frontend uses backend-managed **`httpOnly` cookie sessions** (there is no `localStorage` token, no client-side refresh-token call, and no Google OAuth flow):
 
-1. **Login** (`POST /auth/login`) returns `{ user, token }`; the token is stored in `localStorage` (`token`) and the user in `localStorage` (`user`). An **unverified** account gets `403 EMAIL_NOT_VERIFIED` — no token is stored and the OTP popup reopens.
-2. **Requests** — `baseApi` attaches `Authorization: Bearer <token>` when a token exists and sets `credentials: 'include'` for cookie-based backend flows.
-3. **Session validation** — `ProviderWrapper` re-validates the token on app load via `GET /users/user`.
-4. **Logout** — `GET /auth/logout` + `clearCredentials` (removes localStorage).
+1. **Login** (`POST /auth/login`) authenticates credentials and sets `httpOnly` session cookies; the response body hydrates `user` in `authSlice`. An **unverified** account receives `403 EMAIL_NOT_VERIFIED` — no session cookie is issued and `Login.jsx` opens the OTP popup.
+2. **Requests** — `baseApi` configures `credentials: 'include'` on every request so the browser attaches `httpOnly` cookies automatically (no `Authorization: Bearer` header).
+3. **Session validation** — `ProviderWrapper` validates the session unconditionally on app mount via `GET /users/user`.
+4. **Logout** — `GET /auth/logout` + `clearCredentials()`.
 5. **Protected routes** — the admin layout is guarded client-side for roles `admin`, `moderator`, `mentor`. Non-admin users see "Admin access required".
 
-Registration uses **email OTP verification**: `POST /auth/send-otp` → `POST /auth/verify-registration`, handled by `OtpVerifyPopup` after `POST /auth/register`.
+Registration (`Signup.jsx`) enforces numeric-only input on both City University ID (`uniID`) and Batch No. (`batch`), uses `noValidate` forms with custom animated portal alerts (`ErrorAlert.js` / `SuccessAlert.js`), and completes email verification via `POST /auth/send-otp` → `POST /auth/verify-registration`.
 
 **Email verification is enforced by the backend** — the frontend cannot obtain a session for an unverified account:
 
 ```mermaid
 flowchart TD
     A[POST /auth/login] --> B{Backend: isValid?}
-    B -- No --> C[403 EMAIL_NOT_VERIFIED - no JWT, no session]
-    B -- Yes --> D[200 - tokens + user]
-    C --> E[Login.jsx catches the code and reopens OtpVerifyPopup]
-    E --> F[verify OTP - isValid=true]
-    F --> G[User returns to login]
+    B -- No --> C[403 EMAIL_NOT_VERIFIED - no cookies, no session]
+    B -- Yes --> D[200 - httpOnly cookies + user]
+    C --> E[Login.jsx catches code and opens OtpVerifyPopup]
+    E --> F[6-digit numeric OtpTwofold verify OTP - isValid=true]
+    F --> G[Auto-login via POST /auth/login -> LoginSuccessPopup -> /profile/id]
 ```
 
-- `Login.jsx` (`src/components/LOGINSIGNUP/Login.jsx`) inspects the error payload for the `EMAIL_NOT_VERIFIED` code, opens the existing OTP verification popup, and stores **no** credentials.
-- `OtpVerifyPopup` (6-char input, 60s resend countdown) calls `sendOtp` (resend) and `otpVerify` (`POST /auth/verify-registration`). On success it asks the user to log in again.
+- `Login.jsx` (`src/components/LOGINSIGNUP/Login.jsx`) inspects the error payload for `EMAIL_NOT_VERIFIED` (including array/object validation details), opens `OtpVerifyPopup` (`src/components/ALERT/OtpVerifyPopup.js`), and stores **no** unverified session.
+- `OtpVerifyPopup` renders the CPCCU-branded GSAP split-pill modal (`src/components/ALERT/otp-twofold/OtpTwofold.jsx`) with a **6-digit numeric-only** input, attempt tracking, Escape/backdrop dismissal, and a 60s resend countdown (`sendOtp` / `otpVerify`).
+- **Automatic login after OTP verification**: in both `Signup.jsx` and `Login.jsx`, `onVerified` immediately invokes `useLoginMutation` with the user's submitted credentials, dispatches `setCredentials`, displays `LoginSuccessPopup.jsx`, and redirects to `/profile/[id]`.
 
 Password reset: `GET /auth/reset-link/:email` sends the reset email; `PATCH /auth/reset-password` (with `code` + `token` from the URL) completes it. Passwords are validated with `src/lib/password-validation.js`.
 
@@ -284,7 +289,7 @@ Route: `/profile/[id]` (page in `src/app/(main)/profile/[id]/page.jsx`, layout `
 | Quick Stats | `QuickStats.jsx` | Animated counters (projects, certificates, contributions) |
 | Shared | `SectionCard.jsx` / `EmptyState.jsx` | Section wrapper + empty state |
 | Utility | `AnimatedCounter.jsx`, `BrandIcons.jsx` | Counter animation + brand icons |
-| Image | `ImageUploadModal.jsx`, `ProfileImageCropModal.jsx` | Upload + react-easy-crop flow |
+| Image | `ImageUploadModal.jsx`, `ProfileImageCropModal.jsx` | Portal GSAP/Motion glossy cloud drop-well upload (`image/*`, <=5 MB) + `react-easy-crop` 1:1 cropper with live `uploadProgress` |
 
 > Legacy/unused profile components (`ProfileCard`, `ProfileDetails`, `ProfileID`, `ProfileBlog`, `Profile_Blog_Modal`, `ProfileNotFound`, `AchievementBadges`) remain in the folder but are only referenced by the unused `src/components/Layout/Profile1.jsx`.
 
@@ -736,7 +741,7 @@ The client never has to worry about the retired names because the mappers absorb
 - `memberApi.js` provides a `Members` tag that is not declared in `baseApi.tagTypes`.
 - Several endpoint URLs in `userApi.js` omit the leading `/` (functional due to `fetchBaseQuery` resolution).
 - `userApi.js` defines `createUser` (`POST /users/user`) and `deleteUser` (`DELETE /users/:id`) and `memberApi.js` defines `fetchMemberById` (`GET /users/member/:id`) — **none of these have a matching backend route**; they are unused/dead client definitions.
-- `GET /auth/refresh-token` exists on the backend but the frontend never calls it — the frontend has no refresh-token flow (sessions rely on the access token + backend cookie renewal).
+- `GET /auth/refresh-token` exists on the backend but the frontend never calls it directly — sessions rely on `httpOnly` access + refresh cookies sent via `credentials: 'include'` and transparent backend cookie renewal.
 - `src/components/ADMIN/AdminPanel.jsx`, `src/components/Layout/Profile1.jsx`, and the legacy `PROFILE` components (`ProfileCard`, `ProfileDetails`, `ProfileID`, `ProfileBlog`, `Profile_Blog_Modal`, `ProfileNotFound`) are unused code kept in the tree.
 - There are two `ui/` folders (`src/components/ui/` and `src/components/CERTIFICATE/ui/`) with duplicated shadcn-style components.
 - `generateCertificateId` is a **local function** inside `src/components/certificates-content.jsx` (there is no `generateCertificateId.js` file).

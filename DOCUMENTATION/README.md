@@ -38,7 +38,7 @@ This is the documentation hub for `cpccu/cpccu-client`. It links every meaningfu
 | :--- | :--- |
 | [Deployment](./DEPLOYMENT.md) | Vercel (frontend) + Render (backend) setup, env vars, CORS, common mistakes. |
 | [Troubleshooting](./TROUBLESHOOTING.md) | Real project-specific problems and fixes (connection, CORS, env, OTP, sessions, deployments). |
-| [Security](./SECURITY.md) | Security architecture, auth enforcement, localStorage tradeoff, and known debt. |
+| [Security](./SECURITY.md) | Security architecture, `httpOnly` cookie sessions, auth enforcement, CSP/CORS/CSRF, and known debt. |
 | [Contribution Guide](./CONTRIBUTION.md) | Branching strategy and pull request workflow. |
 | [CLAUDE.md](./CLAUDE.md) | Technical map for AI coding agents working in this repo. |
 
