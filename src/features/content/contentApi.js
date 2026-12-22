@@ -4,12 +4,14 @@ export const contentApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getPublicContent: builder.query({
       query: (resource) => `/content/${resource}`,
+      keepUnusedDataFor: 300,
       providesTags: (result, error, resource) => [
         { type: "PublicContent", id: resource },
       ],
     }),
     getPublicStatistics: builder.query({
       query: () => "/content/statistics",
+      keepUnusedDataFor: 300,
       providesTags: [{ type: "PublicContent", id: "statistics" }],
     }),
     // The current hackathon. `GET /content/hackathon` 404s with

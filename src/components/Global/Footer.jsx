@@ -6,6 +6,7 @@ import { faLinkedinIn } from "@fortawesome/free-brands-svg-icons";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
 import { faAngleLeft } from "@fortawesome/free-solid-svg-icons";
 import InstituteInfo from "@/data/global/institude.json";
+import { optimizeImageUrl } from "@/lib/image-url";
 import Link from "next/link";
 import { faDiscord } from "@fortawesome/free-brands-svg-icons";
 
@@ -45,8 +46,10 @@ export function FooterInfo() {
       <section className="flex items-center gap-2">
         <img
           className="h-14 filter grayscale"
-          src={InstituteInfo?.img}
+          src={optimizeImageUrl(InstituteInfo?.img, { width: 160 })}
           alt={InstituteInfo?.alt}
+          loading="lazy"
+          decoding="async"
         />
         <div>
           <h1 className="text-2xl font-bold font-custom">

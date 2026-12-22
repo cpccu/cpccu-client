@@ -52,6 +52,8 @@ export default function SideProfile() {
           className="h-12 w-12 ring rounded-full object-cover"
           src={Data?.avatar || "/assets/avatar/default-avatar.png"}
           alt="profileIMG"
+          loading="lazy"
+          decoding="async"
           onError={(e) => {
             e.currentTarget.src = "/assets/avatar/default-avatar.png";
           }}

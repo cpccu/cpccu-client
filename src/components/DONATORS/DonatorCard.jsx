@@ -15,6 +15,8 @@ export default function DonatorCard({ donator }) {
             <img
               src={donator?.avatar || "/assets/avatar/default-avatar.png"}
               alt={donator?.name}
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover"
               onError={(e) => {
                 e.currentTarget.src = "/assets/avatar/default-avatar.png";

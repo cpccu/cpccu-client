@@ -4,6 +4,7 @@ import { useContext } from "react";
 import { Link as ScrollEvent } from "react-scroll";
 import EventScroll from "@/Context/EventScroll/EventScroll";
 import Data from "@/data/event/event.json";
+import { optimizeImageUrl } from "@/lib/image-url";
 
 export default function EventHeader() {
   const { scrollTarget } = useContext(EventScroll);
@@ -11,7 +12,7 @@ export default function EventHeader() {
   return (
     <header
       style={{
-        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)), url(${Data?.bgURL})`,
+        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)), url(${optimizeImageUrl(Data?.bgURL, { width: 1600 })})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",

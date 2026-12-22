@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import cn from "@/lib/cn.js";
 
-const UpComingEventCard = ({ data, clName }) => {
+const UpComingEventCard = ({ data, clName, priority = false }) => {
   // The Event schema defaults `image` to `''`, and the public projection passes
   // it through unchanged, so `data.img` is often an empty string. React warns
   // on `src=""`, and a broken image leaves the picture section blank, so the
@@ -26,6 +26,9 @@ const UpComingEventCard = ({ data, clName }) => {
             className="h-auto max-h-[28rem] min-h-[14rem] w-full object-cover"
             src={imageUrl}
             alt={data?.alt}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
+            decoding="async"
           />
         ) : (
           <div className="flex h-auto max-h-[28rem] min-h-[14rem] w-full items-center justify-center bg-black/30 text-sm font-bold uppercase tracking-wider text-white/60">

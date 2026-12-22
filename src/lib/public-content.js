@@ -1,4 +1,5 @@
 import { toSafeHref } from './hackathon';
+import { optimizeImageUrl } from './image-url';
 
 export const chooseLiveItems = (response, fallback, mapItem, isLoading = false, isError = false) => {
   if (isLoading) return null;
@@ -16,7 +17,7 @@ export const toPublicContributor = (contributor) => ({
     : "Contributed to the CPCCU platform",
   github: contributor.githubUrl,
   linkedin: contributor.linkedinUrl,
-  avatar: contributor.avatarUrl,
+  avatar: optimizeImageUrl(contributor.avatarUrl, { width: 500 }),
 });
 
 export const toPublicDonator = (donator) => ({
@@ -24,12 +25,12 @@ export const toPublicDonator = (donator) => ({
   name: donator.name,
   organization: "CPCCU Supporter",
   contribution: donator.contribution,
-  avatar: donator.avatarUrl,
+  avatar: optimizeImageUrl(donator.avatarUrl, { width: 500 }),
 });
 
 export const toPublicAlumni = (alumni) => ({
   id: alumni._id || alumni.id,
-  img: alumni.img || alumni.avatar,
+  img: optimizeImageUrl(alumni.img || alumni.avatar, { width: 500 }),
   name: alumni.name,
   position: alumni.position,
   batch: alumni.batch,
@@ -42,7 +43,7 @@ export const toPublicAlumni = (alumni) => ({
 
 export const toPublicEvent = (event) => ({
   id: event._id || event.id,
-  img: event.image,
+  img: optimizeImageUrl(event.image, { width: 1200 }),
   alt: event.title,
   eventHeadLine1: event.eventHeadLine1 || event.title,
   textContext: event.description,
@@ -185,7 +186,7 @@ export const toPublicHackathon = (hackathon) => ({
   id: hackathon._id || hackathon.id,
   title: hackathon.title || '',
   description: hackathon.description || '',
-  image: hackathon.image || '',
+  image: optimizeImageUrl(hackathon.image, { width: 1400 }),
   // `location` → `venue`: components talk about where an event happens, and
   // `location` is a schema word.
   venue: hackathon.location || '',
@@ -251,7 +252,7 @@ export const toPublicEventDetail = (event) => ({
   // `description` → `summary`, matching the card's `textContext` convention of not
   // leaking a schema field name into components.
   summary: event.description || '',
-  img: event.image || '',
+  img: optimizeImageUrl(event.image, { width: 1400 }),
   location: event.location || '',
   organizer: event.organizer || '',
   type: event.type || '',
@@ -300,7 +301,7 @@ export const toPublicEventDetail = (event) => ({
 
 export const toPublicGalleryItem = (item) => ({
   id: item._id || item.id,
-  img: item.imageUrl,
+  img: optimizeImageUrl(item.imageUrl, { width: 1200 }),
   tag: `all ${item.category || "event"}`,
   header: item.title,
   date: new Date(item.uploadedAt || item.createdAt || Date.now()).toLocaleDateString(),
@@ -396,7 +397,7 @@ export function parseContributionInfo(contributor) {
 
 export const toPublicDeveloperProfile = (profile) => ({
   id: profile._id || profile.id,
-  img: profile.photoUrl,
+  img: optimizeImageUrl(profile.photoUrl, { width: 500 }),
   name: profile.name,
   tag: profile.title,
   email: profile.email,
