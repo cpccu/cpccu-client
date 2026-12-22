@@ -9,7 +9,7 @@ export const LEGACY_IMAGE_MAP = {
   "https://i.ibb.co.com/Kjr4LSVR/CODE-CLASH-1.png": "https://res.cloudinary.com/dfspekq6u/image/upload/v1797969767/cpccu/site-assets/events/CODE-CLASH-1_5eb6bf6e.webp",
   "https://i.ibb.co.com/LKqh6HH/Whats-App-Image-2026-03-10-at-6-54-52-PM.jpg": "https://res.cloudinary.com/dfspekq6u/image/upload/v1797969768/cpccu/site-assets/members/Whats-App-Image-2026-03-10-at-6-54-52-PM_ddf61ace.webp",
   "https://i.ibb.co.com/PZRftgqQ/CODE-CLASH-1.jpg": "https://res.cloudinary.com/dfspekq6u/image/upload/v1797969768/cpccu/site-assets/events/CODE-CLASH-1_c04bfcf0.webp",
-  "https://i.ibb.co.com/Pzm6Smw8/new-logo-of-cpccu.png": "https://res.cloudinary.com/dfspekq6u/image/upload/v1797969769/cpccu/site-assets/logo/new-logo-of-cpccu_b7c2941d.webp",
+  "https://i.ibb.co.com/Pzm6Smw8/new-logo-of-cpccu.png": "/assets/logo/cpccu.webp",
   "https://i.ibb.co.com/R6Pfjv9/Copy-of-poster-cpccu.png": "https://res.cloudinary.com/dfspekq6u/image/upload/v1797969770/cpccu/site-assets/events/Copy-of-poster-cpccu_f56f2f33.webp",
   "https://i.ibb.co.com/RGZPqMvg/CODE-CLASH-6.jpg": "https://res.cloudinary.com/dfspekq6u/image/upload/v1797969771/cpccu/site-assets/events/CODE-CLASH-6_dccba25b.webp",
   "https://i.ibb.co.com/S776RY8f/Bootcamp.png": "https://res.cloudinary.com/dfspekq6u/image/upload/v1797969771/cpccu/site-assets/events/Bootcamp_37d13a1d.webp",
