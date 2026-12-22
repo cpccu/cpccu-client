@@ -238,6 +238,8 @@ See [DEPLOYMENT.md](./DOCUMENTATION/DEPLOYMENT.md) for full production environme
 - [Troubleshooting](./DOCUMENTATION/TROUBLESHOOTING.md) — Common problems and how to fix them.
 - [Deployment Guide](./DOCUMENTATION/DEPLOYMENT.md) — Vercel (frontend) and Render (backend) deployment.
 - [Contribution Guide](./DOCUMENTATION/CONTRIBUTION.md) — Branching strategy, development workflow, and pull request process.
+- [Coding Guidelines](./DOCUMENTATION/CODING_GUIDELINES.md) — Naming conventions, folder rules, ESLint/Prettier status, and security coding practices.
+- [Changelog](./CHANGELOG.md) — Repository version and milestone history.
 
 ## 🤝 Contributing
 
