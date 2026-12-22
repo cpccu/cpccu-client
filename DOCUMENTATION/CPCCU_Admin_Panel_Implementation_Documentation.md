@@ -72,7 +72,7 @@ There is **no dedicated `/admin/roles` page**. Role management UI (role dropdown
 
 ## Data Flow
 
-The frontend uses `src/features/admin/adminApi.js`. All admin requests go through the shared RTK Query `baseApi` (Bearer token from `localStorage`, `credentials: include`).
+The frontend uses `src/features/admin/adminApi.js`. All admin requests go through the shared RTK Query `baseApi` (`credentials: 'include'` sending backend-managed `httpOnly` auth cookies).
 
 Generic content modules use:
 - `GET /api/v1/admin/content/:resource`

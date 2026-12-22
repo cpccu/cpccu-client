@@ -497,7 +497,7 @@ External scan results (as reported): **SecurityHeaders → Grade A**, **MDN Obse
 
 ### Status
 
-Accepted
+Superseded (migrated from `localStorage` JWT + Bearer headers to `httpOnly` cookie sessions)
 
 ### Context
 
@@ -505,38 +505,33 @@ Users need to log in, maintain sessions across page loads, and access role-restr
 
 ### Decision
 
-Verified from the code (`src/features/auth/authSlice.js`, `authApi.js`, `src/app/redux/ProviderWrapper.js`):
+Originally verified as a `localStorage`-backed JWT flow (`token` and `user` persisted in `localStorage` and attached as `Authorization: Bearer <token>`). **Current codebase (`src/features/auth/authSlice.js`, `src/services/baseApi.js`, `src/app/redux/ProviderWrapper.js`):**
 
-- **JWT storage** — the access token is stored in `localStorage` (`token`) and the user object in `localStorage` (`user`).
-- **Authorization headers** — `baseApi` attaches `Authorization: Bearer <token>` when a token exists and sets `credentials: 'include'`.
-- **Session hydration** — on app load, `ProviderWrapper` validates the token via `GET /users/user` and dispatches `setCredentials` / `clearCredentials` / `setHydrated`.
+- **Cookie-backed sessions (`httpOnly`)** — `POST /auth/login` establishes `httpOnly` session cookies managed by the backend; `authSlice` stores `{ user, loading, error, hydrated }` only (no `token`, no `localStorage` persistence).
+- **Credentials mode** — `baseApi` uses `credentials: 'include'` on every request without attaching an `Authorization: Bearer` header.
+- **Session hydration** — on app mount, `AuthHydrator` (`ProviderWrapper.js`) explicitly clears any legacy `localStorage` `token`/`user` items and calls `GET /users/user` unconditionally, dispatching `setCredentials` / `clearCredentials` / `setHydrated`.
 - **Protected routes** — `/admin` is guarded client-side for roles `admin`, `moderator`, `mentor`; unauthenticated users are redirected to `/login`.
-- **Registration** — email OTP flow (`POST /auth/send-otp` → `POST /auth/verify-registration`).
+- **Registration & OTP** — numeric-only `uniID` and `batch` inputs (`Signup.jsx`), email OTP flow (`POST /auth/send-otp` → `POST /auth/verify-registration`) rendered via `OtpVerifyPopup` (`otp-twofold`), followed by **automatic login** (`useLoginMutation` → `LoginSuccessPopup`) into `/profile/[id]`.
 - **Password reset** — `GET /auth/reset-link/:email` + `PATCH /auth/reset-password`.
-- **Google authentication** — **not implemented** on the frontend. There is no Google OAuth / Firebase code, and **no refresh-token flow** exists.
+- **Google authentication** — **not implemented** on the frontend. There is no Google OAuth / Firebase code, and **no client-side refresh-token call** exists (`GET /auth/refresh-token` is never called by this app).
 
 ### Why
 
-- Simple, stateless client session with minimal infrastructure.
-- Bearer headers work across the whole RTK Query layer automatically.
-- Hydration on startup keeps auth-aware UI consistent after refreshes.
+- Moving tokens into `httpOnly` cookies eliminates XSS token theft via Web Storage while preserving stateless RTK Query ergonomics through `credentials: 'include'`.
+- Hydration on startup keeps auth-aware UI consistent across refreshes without trusting client storage.
+- Automatic login right after OTP verification removes redundant credential entry while maintaining server-enforced `isValid` gating.
 
 ### Consequences
 
 **Pros**
 
-- Straightforward to implement and debug; no refresh orchestration.
-- Admin access gating is centralized in the admin layout.
+- Tokens are inaccessible to JavaScript (`httpOnly`), reducing XSS blast radius compared to `localStorage`.
+- Admin access gating is centralized in `admin-layout.jsx` while API authorization stays enforced on the backend.
 
 **Cons**
 
-- `localStorage` tokens are readable by any XSS — keep CSP strong and avoid injecting untrusted HTML.
-- Sessions end when the token expires (no automatic refresh); the user is cleared on the next validation failure.
+- Cross-origin deployment (Vercel frontend → Render API) requires `SameSite=None; Secure` cookies and strict `Origin` / `Sec-Fetch-Site` enforcement on the backend (`csrfGuard`).
 - Google OAuth is **not present** — do not document or assume it exists.
-
-**Future considerations**
-
-- Move to HTTP-only cookie sessions or add a refresh-token rotation flow (see ADR-012).
 
 ---
 
@@ -620,7 +615,7 @@ The **backend is the security authority** for email verification:
 - `verifyToken` rejects any `isValid: false` user even with a valid access token.
 - Both refresh paths (standalone endpoint and inline renewal) validate the refresh token against the user's persisted `refreshTokens[]` **and** require `isValid: true` — an unverified account cannot renew a session.
 - The Google sign-in path applies the same `isValid` check as defense-in-depth.
-- The frontend (`Login.jsx`) detects `EMAIL_NOT_VERIFIED` and reopens the existing OTP verification popup; no credentials are stored.
+- The frontend (`Login.jsx`) detects `EMAIL_NOT_VERIFIED`, opens `OtpVerifyPopup` without storing any unverified credentials, and automatically logs the user in once `POST /auth/verify-registration` succeeds (matching `Signup.jsx`'s post-OTP auto-login flow).
 
 ### Why
 
@@ -839,7 +834,7 @@ Events and contests historically depended on a manual integer `order` field to d
 
 ### 8. Google OAuth / Refresh Tokens
 
-**Planned.** Not implemented (see ADR-011). If adopted, would replace or complement the current localStorage bearer-token session.
+**Planned.** Not implemented (see ADR-011). If adopted, would replace or complement the current `httpOnly` cookie session.
 
 ---
 
@@ -850,4 +845,5 @@ Events and contests historically depended on a manual integer `order` field to d
 - ADR-016 and ADR-017 added in September 2026 (hackathon reuses the `Event` model with dedicated public routes; fixed `frame-src` allowlist coupled to the embeddable host list).
 - ADR-018 added in November 2026 (dynamic certificate placement and contest type options persisted in MongoDB for multi-admin sync).
 - ADR-019 and ADR-020 added in November 2026 (committee tenures and event-date-based automatic signatory selection; event chronological sorting by start date over manual display order).
-- All "Accepted" ADRs verified against the current `cpccu-client` and `cpccu-server` codebases.
+- Updated ADR-011, ADR-012 §8, and ADR-015 to reflect the `httpOnly` cookie session migration, `otp-twofold` verification UI, and automatic post-OTP login flow.
+- All "Accepted" / active ADRs verified against the current `cpccu-client` and `cpccu-server` codebases.
