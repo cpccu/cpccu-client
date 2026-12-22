@@ -1,6 +1,7 @@
 'use client';
 
 import { getSignatureImageUrl } from '@/lib/certificate-signatories';
+import { FONT_STACKS } from '@/app/fonts';
 import InstitudeInfo from '@/data/global/institude.json';
 import {
   getRecipientNameFontSize,
@@ -91,7 +92,7 @@ function SignatoryBlock({ signatory, role, side }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          fontFamily: "'Inria Sans', Helvetica, Arial, sans-serif",
+          fontFamily: FONT_STACKS.inriaSans,
           fontSize: 27,
           color: '#111111',
           whiteSpace: 'nowrap',
@@ -124,7 +125,7 @@ function SignatoryBlock({ signatory, role, side }) {
         ) : (
           <span
             style={{
-              fontFamily: "'Alex Brush', 'Great Vibes', cursive",
+              fontFamily: FONT_STACKS.alexBrush,
               fontSize: 52,
               color: '#111827',
               lineHeight: 1,
@@ -137,7 +138,7 @@ function SignatoryBlock({ signatory, role, side }) {
       <span
         style={{
           marginTop: 7,
-          fontFamily: "'Inria Sans', Helvetica, Arial, sans-serif",
+          fontFamily: FONT_STACKS.inriaSans,
           fontSize: title.length > 20 ? 17 : 22,
           fontWeight: 700,
           color: '#111827',
@@ -199,7 +200,7 @@ export function CertificateAchievementOverlay({
           alignItems: 'center',
           justifyContent: 'center',
           overflow: 'hidden',
-          fontFamily: "'Alex Brush', 'Great Vibes', 'Brush Script MT', cursive",
+          fontFamily: FONT_STACKS.script,
           fontSize: getRecipientNameFontSize(view.recipientName, {
             max: 82,
             min: 48,
@@ -222,7 +223,7 @@ export function CertificateAchievementOverlay({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          fontFamily: "'Cinzel', Georgia, 'Times New Roman', serif",
+          fontFamily: FONT_STACKS.cinzel,
           fontSize: 76,
           fontWeight: 700,
           color: '#D8A62A',
@@ -244,7 +245,7 @@ export function CertificateAchievementOverlay({
           alignItems: 'center',
           justifyContent: 'center',
           overflow: 'hidden',
-          fontFamily: "'Cinzel', 'Playfair Display', Georgia, serif",
+          fontFamily: FONT_STACKS.cinzelTitle,
           fontSize: Math.max(
             22,
             34 - Math.max(0, view.contestName.length - 34) * 0.25
