@@ -12,6 +12,7 @@ import InputBox from "@/components/LOGINSIGNUP/InputBox";
 import PasswordStrength from "@/components/LOGINSIGNUP/PasswordStrength";
 import { useResetPasswordMutation } from "@/features/auth/authApi";
 import { validatePassword } from "@/lib/password-validation";
+import { PASSWORD_MAX_LENGTH } from "@/lib/input-validation";
 
 const Logo = "/assets/logo/cpccu.png";
 
@@ -94,11 +95,12 @@ export default function ResetPassword() {
             </h1>
           </section>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-6 w-full">
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6 w-full">
             <InputBox
               type="password"
               title="New password"
               id="resetPassword"
+              maxLength={PASSWORD_MAX_LENGTH}
               data={password}
               setData={setPassword}
               autoComplete="new-password"
@@ -111,6 +113,7 @@ export default function ResetPassword() {
               type="password"
               title="Retype password"
               id="resetPasswordRetype"
+              maxLength={PASSWORD_MAX_LENGTH}
               data={retype}
               setData={setRetype}
               autoComplete="new-password"
@@ -130,7 +133,7 @@ export default function ResetPassword() {
         <section
           className="w-full items-center justify-center hidden lg:flex relative"
           style={{
-            backgroundImage: "url(https://i.ibb.co/pwRqzpN/R-2.png )",
+            backgroundImage: "url('/assets/auth/hero-bg-desktop.webp')",
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",

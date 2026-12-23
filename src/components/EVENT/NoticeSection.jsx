@@ -110,7 +110,7 @@ function NoticeSectionContent({ eventsResponse }) {
             key={index}
             className="bg-header text-white p-5 md:p-8 lg:p-12 my-5 md:my-8 lg:my-12"
           >
-            <UpComingEventCard data={item} />
+            <UpComingEventCard data={item} priority={index < 2} />
           </section>
         ))}
       </main>

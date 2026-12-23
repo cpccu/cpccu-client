@@ -62,7 +62,7 @@ cpccu-client/
 
 ### 3.1 Root Shell
 
-- Root layout `src/app/layout.jsx` imports `globals.css`, sets global metadata (`metadataBase` = `https://www.cpccu.club`), loads the `Inria Sans` and `Inter` Google Fonts, and wraps the app in `ProviderWrapper` (Redux Provider + auth hydration).
+- Root layout `src/app/layout.jsx` imports `globals.css`, sets global metadata (`metadataBase` = `https://www.cpccu.club`), self-hosts Google Fonts (`Inria Sans`, `Inter`, `Poppins`, `Cinzel`, `Playfair Display`, `Alex Brush`, `Great Vibes`) via `next/font/google` in `src/app/fonts.js`, and wraps the app in `ProviderWrapper` (Redux Provider + auth hydration).
 - `src/app/ScrollToTop.jsx` provides global scroll-to-top behavior.
 - `src/app/not-found.jsx` renders the custom 404 page.
 

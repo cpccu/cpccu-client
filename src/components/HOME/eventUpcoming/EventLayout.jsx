@@ -142,7 +142,7 @@ function EventLayoutContent({ eventsResponse, clName }) {
       >
         {events.map((item, index) => (
           <div key={index} className="w-full shrink-0 snap-center">
-            <UpComingEventCard data={item} />
+            <UpComingEventCard data={item} priority={index === 0} />
           </div>
         ))}
       </section>

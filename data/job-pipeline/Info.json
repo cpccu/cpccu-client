@@ -1,7 +1,7 @@
 [
     {
         "id": 1,
-        "img": "https://i.ibb.co.com/LKqh6HH/Whats-App-Image-2026-03-10-at-6-54-52-PM.jpg",
+        "img": "https://res.cloudinary.com/dfspekq6u/image/upload/v1797969768/cpccu/site-assets/members/Whats-App-Image-2026-03-10-at-6-54-52-PM_ddf61ace.webp",
         "name": "FORHAD HOSSEN",
         "tag": "Junior Software Developer",
         "email": "frhossen001@gmail.com",
@@ -41,7 +41,7 @@
     },
     {
         "id": 2,
-        "img": "https://i.ibb.co.com/JFnFhcfB/Whats-App-Image-2026-03-10-at-7-29-37-PM.jpg",
+        "img": "https://res.cloudinary.com/dfspekq6u/image/upload/v1797969765/cpccu/site-assets/members/Whats-App-Image-2026-03-10-at-7-29-37-PM_21423f75.webp",
         "name": "Md. Masum Hossain",
         "tag": "Full Stack Developer",
         "email": "mdmasumhossain1712@gmail.com",

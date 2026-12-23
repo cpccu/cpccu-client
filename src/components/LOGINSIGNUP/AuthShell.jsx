@@ -14,6 +14,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { FONT_STACKS } from "@/app/fonts";
 
 const LOGO = "/assets/logo/cpccu.png";
 
@@ -147,8 +148,7 @@ export default function AuthShell({ activeTab, children }) {
       <div
         className="relative min-h-screen w-full overflow-x-hidden bg-[#eaf2fe] font-sans text-[#0F172A] antialiased md:bg-[url('/assets/auth/hero-bg-desktop.webp')] md:bg-cover md:bg-center md:bg-no-repeat"
         style={{
-          fontFamily:
-            'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+          fontFamily: FONT_STACKS.sansInter,
         }}
       >
         {/* Mobile-only top-anchored trophy backdrop so tall forms never zoom/shift the artwork */}

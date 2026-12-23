@@ -2,6 +2,7 @@
 
 import { forwardRef } from 'react';
 import { getSignatureImageUrl } from '@/lib/certificate-signatories';
+import { FONT_STACKS } from '@/app/fonts';
 import InstitudeInfo from '@/data/global/institude.json';
 import {
   getRecipientNameFontSize,
@@ -193,7 +194,7 @@ export const CertificateParticipationOverlay = forwardRef(
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontFamily: "'Poppins', sans-serif",
+            fontFamily: FONT_STACKS.poppins,
             fontSize: 28.8,
             fontWeight: 400,
             color: '#000000',
@@ -216,7 +217,7 @@ export const CertificateParticipationOverlay = forwardRef(
             alignItems: 'center',
             justifyContent: 'center',
             overflow: 'visible',
-            fontFamily: "'Great Vibes', cursive",
+            fontFamily: FONT_STACKS.greatVibes,
             fontSize: getRecipientNameFontSize(view.recipientName, {
               max: 71.7,
               min: 32,

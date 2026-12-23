@@ -35,8 +35,14 @@ export default function GalleryCard({ Data }) {
               className="w-full h-full object-cover opacity-0 transition-opacity duration-500 ease-in-out"
               src={item?.img}
               alt={`gIMG${index}`}
+              loading="lazy"
+              decoding="async"
               style={{ transitionDelay: `${index * 50}ms` }}
-              onLoad={(e) => e.target.classList.add("opacity-100")}
+              ref={(el) => {
+                if (el?.complete) el.classList.add("opacity-100");
+              }}
+              onLoad={(e) => e.currentTarget.classList.add("opacity-100")}
+              onError={(e) => e.currentTarget.classList.add("opacity-100")}
             />
             <div className="absolute bg-header/90 flex-col justify-end items-center opacity-0 group-hover:justify-between group-hover:py-14 group-hover:px-5 inset-0 flex group-hover:opacity-100 transition-all duration-700">
               <button

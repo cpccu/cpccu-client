@@ -220,6 +220,8 @@ export function AlumniContent() {
                           <img
                             src={item.img || item.avatar || '/assets/avatar/default-avatar.png'}
                             alt={item.name}
+                            loading="lazy"
+                            decoding="async"
                             className="size-full object-cover"
                             onError={(e) => {
                               e.currentTarget.src = '/assets/avatar/default-avatar.png';
