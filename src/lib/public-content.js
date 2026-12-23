@@ -299,39 +299,95 @@ export const toPublicEventDetail = (event) => ({
   btnText1: event.btnText1 || '',
 });
 
-export const toPublicGalleryItem = (item) => ({
-  id: item._id || item.id,
-  img: optimizeImageUrl(item.imageUrl, { width: 1200 }),
-  tag: `all ${item.category || "event"}`,
-  header: item.title,
-  date: new Date(item.uploadedAt || item.createdAt || Date.now()).toLocaleDateString(),
-  eventId: item.eventId?._id || item.eventId || null,
-  eventTitle: item.eventTitle || (item.eventId && typeof item.eventId === 'object' ? item.eventId.title : null),
-  eventDescription: item.eventDescription || (item.eventId && typeof item.eventId === 'object' ? item.eventId.description : null),
-});
+const normalizeGalleryCategory = (category) => {
+  const raw = (category || "events").toString().trim().toLowerCase();
+  if (!raw || raw === "event") return "events";
+  return raw;
+};
+
+export const toPublicGalleryItem = (item) => {
+  const rawDate = item.uploadedAt || item.createdAt || null;
+  const parsedDate = rawDate ? new Date(rawDate) : null;
+  const formattedDate =
+    parsedDate && !Number.isNaN(parsedDate.getTime())
+      ? parsedDate.toLocaleDateString("en-US", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+      : "";
+  const rawCategory = (item.category || "event").toString().trim().toLowerCase();
+  const category = normalizeGalleryCategory(rawCategory);
+  const rawEventDate =
+    item.eventDate ||
+    (item.eventId && typeof item.eventId === "object" ? item.eventId.eventDate : null);
+
+  return {
+    id: item._id || item.id,
+    img: optimizeImageUrl(item.imageUrl, { width: 1200 }),
+    thumbImg: optimizeImageUrl(item.imageUrl, { width: 700 }),
+    fullImg: optimizeImageUrl(item.imageUrl, { width: 1800 }),
+    tag: `all ${rawCategory} ${category}${rawCategory === "events" ? " event" : ""}`,
+    category,
+    header: item.title || "Club Moment",
+    description: item.description || "",
+    featured: Boolean(item.featured),
+    date: formattedDate,
+    rawDate,
+    eventId: item.eventId?._id || item.eventId || null,
+    eventTitle:
+      item.eventTitle ||
+      (item.eventId && typeof item.eventId === "object" ? item.eventId.title : null),
+    eventDescription:
+      item.eventDescription ||
+      (item.eventId && typeof item.eventId === "object"
+        ? item.eventId.description
+        : null),
+    eventDate: rawEventDate || null,
+  };
+};
 
 export const groupGalleryItemsByEvent = (items, eventMap = {}) => {
   const groups = {};
-  items.forEach(item => {
-    const eventId = item.eventId || 'ungrouped';
+  items.forEach((item) => {
+    const eventId = item.eventId || "ungrouped";
     const event = eventMap[eventId];
     if (!groups[eventId]) {
       groups[eventId] = {
-        header: event?.title || item.eventTitle || 'Ungrouped Photos',
-        conText: event?.description || item.eventDescription || 'Photos from various events.',
-        eventDate: event?.eventDate || item.eventDate,
-        eventId: eventId === 'ungrouped' ? null : eventId,
+        header: event?.title || item.eventTitle || "Club Highlights",
+        conText:
+          event?.description ||
+          item.eventDescription ||
+          "Memorable moments from CPCCU activities and meetups.",
+        eventDate: event?.eventDate || item.eventDate || null,
+        featured: Boolean(event?.featured),
+        order: Number.isFinite(event?.order) ? event.order : 0,
+        eventId: eventId === "ungrouped" ? null : eventId,
         element: [],
       };
     }
     groups[eventId].element.push({
       id: item.id,
       img: item.img,
+      thumbImg: item.thumbImg || item.img,
+      fullImg: item.fullImg || item.img,
       header: item.header,
+      description: item.description || "",
+      category: item.category || "events",
+      featured: Boolean(item.featured),
       date: item.date,
+      eventTitle: groups[eventId].header,
     });
   });
-  return Object.values(groups);
+
+  return Object.values(groups).sort((a, b) => {
+    if (!a.eventId && b.eventId) return 1;
+    if (a.eventId && !b.eventId) return -1;
+    const dateDiff =
+      new Date(b.eventDate || 0).getTime() - new Date(a.eventDate || 0).getTime();
+    if (dateDiff !== 0) return dateDiff;
+    return (a.order || 0) - (b.order || 0);
+  });
 };
 
 /**
