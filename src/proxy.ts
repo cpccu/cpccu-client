@@ -1,6 +1,29 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1';
+
+function getOrigin(url: string): string {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return '';
+  }
+}
+
+const CONNECT_ORIGINS = Array.from(
+  new Set(
+    [
+      "'self'",
+      getOrigin(API_BASE_URL),
+      'https://cpccu-server.onrender.com',
+      'https://res.cloudinary.com',
+      'https://ui-avatars.com',
+    ].filter(Boolean)
+  )
+).join(' ');
+
 function setSecurityHeaders(response: NextResponse, req: NextRequest) {
   const isProduction = process.env.NODE_ENV === 'production';
 
@@ -8,30 +31,9 @@ function setSecurityHeaders(response: NextResponse, req: NextRequest) {
     response.headers.set('Content-Security-Policy', [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline'",
-      // ⚠️ `https://fonts.googleapis.com` MUST be listed here or the Inria Sans
-      // stylesheet in `src/app/layout.jsx` is BLOCKED. It was missing while
-      // `connect-src` and `font-src` below BOTH already permitted the host —
-      // which is the confusing shape of the bug: two of three directives allowed
-      // it, so it read like a browser or network fault rather than a policy one.
-      // Every browser logged
-      //
-      //   Loading the stylesheet 'https://fonts.googleapis.com/css2?family=…'
-      //   violates the following Content Security Policy directive:
-      //   "style-src 'self' 'unsafe-inline'"
-      //
-      // and the whole site silently rendered in a fallback font.
-      //
-      // `style-src` governs the `<link rel="stylesheet">` itself; `font-src`
-      // governs the font FILES that stylesheet then pulls down from
-      // fonts.gstatic.com. Both are required and neither substitutes for the
-      // other, which is why fixing `font-src` alone does not work. `font-src`
-      // additionally needs `data:` because Next.js inlines some font preloads.
-      //
-      // Verify in a PRODUCTION build only — this whole block is production-gated,
-      // so `next dev` cannot reproduce the failure:
-      //   npm run build && npm run start
-      //   curl -sI http://localhost:3000/ | grep -i content-security-policy
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      // Fonts are self-hosted via next/font/google (`/_next/static/media/...`),
+      // so third-party font stylesheets and font CDNs are not needed here.
+      "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       // ⚠️ Without an explicit `frame-src`, the `default-src 'self'` above
       // governs <iframe> targets, so a frame pointing at drive.google.com is
@@ -50,8 +52,8 @@ function setSecurityHeaders(response: NextResponse, req: NextRequest) {
       // Add a host to one and you must add it to the other, or the iframe
       // breaks in production only.
       "frame-src 'self' https://drive.google.com https://docs.google.com",
-      "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://res.cloudinary.com https://ui-avatars.com https: ws:",
-      "font-src 'self' https://fonts.gstatic.com data:",
+      `connect-src ${CONNECT_ORIGINS}`,
+      "font-src 'self' data:",
       "object-src 'none'",
       "frame-ancestors 'none'",
       "form-action 'self'",

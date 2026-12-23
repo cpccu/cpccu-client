@@ -130,7 +130,7 @@ export default function ResetPassword() {
         <section
           className="w-full items-center justify-center hidden lg:flex relative"
           style={{
-            backgroundImage: "url(https://i.ibb.co/pwRqzpN/R-2.png )",
+            backgroundImage: "url('/assets/auth/hero-bg-desktop.webp')",
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
