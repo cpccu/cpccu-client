@@ -2,6 +2,7 @@
 
 import { useContext } from "react";
 import Data from "@/data/blog/blog.json";
+import { optimizeImageUrl } from "@/lib/image-url";
 import BlogScroll from "@/Context/BlogScroll/BlogScroll";
 import { Link as ScrollBlog } from "react-scroll";
 
@@ -11,7 +12,7 @@ export default function BlogHeader() {
   return (
     <header
       style={{
-        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)), url(${Data?.bgURL})`,
+        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)), url(${optimizeImageUrl(Data?.bgURL, { width: 1600 })})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",

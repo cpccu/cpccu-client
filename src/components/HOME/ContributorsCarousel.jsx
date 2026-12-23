@@ -300,6 +300,8 @@ function CarouselCard({ contributor }) {
           <img
             src={contributor?.avatar || "/assets/avatar/default-avatar.png"}
             alt={contributor?.name}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
             onError={(e) => {
               e.currentTarget.src = "/assets/avatar/default-avatar.png";

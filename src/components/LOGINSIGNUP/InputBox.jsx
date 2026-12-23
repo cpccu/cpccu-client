@@ -1,6 +1,7 @@
 "use client";
 
 import cn from "@/lib/cn";
+import { stripControlChars } from "@/lib/input-validation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Eye, EyeOff } from "lucide-react";
@@ -70,7 +71,12 @@ export default function InputBox({
         )}
 
         <input
-          onChange={(e) => setData(e.target.value)}
+          onChange={(e) => {
+            const nextValue = isPassword
+              ? e.target.value
+              : stripControlChars(e.target.value);
+            setData(nextValue);
+          }}
           onFocus={() => setIsFocused(true)}
           onBlur={(e) => {
             setIsFocused(false);

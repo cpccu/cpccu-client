@@ -1,5 +1,6 @@
 import { MdOutlineEmail } from "react-icons/md";
 import Image from "next/image";
+import { optimizeImageUrl } from "@/lib/image-url";
 const DefaultAvater = "/assets/avatar/default-avatar.png";
 import Link from "next/link";
 
@@ -11,7 +12,7 @@ export default function AboutCard({ Data }) {
           height={400}
           width={400}
           className="h-full w-full object-cover group-hover:scale-105 trans"
-          src={Data?.avatar || Data?.img || DefaultAvater}
+          src={optimizeImageUrl(Data?.avatar || Data?.img, { width: 500 }) || DefaultAvater}
           alt={Data?.fullName || Data?.name || "Profile Picture"}
           onError={(e) => {
             e.currentTarget.src = DefaultAvater;
