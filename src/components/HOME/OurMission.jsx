@@ -4,6 +4,7 @@ import { useContext, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import OurMissionScroll from "@/Context/OurMessionScroll/OurMessionScroll";
 import Data from "@/data/home/OurMission.json";
+import { optimizeImageUrl } from "@/lib/image-url";
 
 export default function OurMission() {
   const { setTarget } = useContext(OurMissionScroll);
@@ -31,8 +32,10 @@ export default function OurMission() {
         </h1>
         <img
           className="h-full w-full object-cover lg:absolute lg:left-0 lg:w-[42%] lg:h-[25em]"
-          src={Data?.img}
+          src={optimizeImageUrl(Data?.img, { width: 1000 })}
           alt={Data?.alt}
+          loading="lazy"
+          decoding="async"
         />
         <section className="flex flex-col gap-4">
           <p className="text-gray-800">{Data?.context1}</p>

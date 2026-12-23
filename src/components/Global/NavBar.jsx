@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 const NavOpen = "/assets/icons/navOpen.svg";
 const NavClose = "/assets/icons/navClose.svg";
 import InstitudeInfo from "@/data/global/institude.json";
+import { optimizeImageUrl } from "@/lib/image-url";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 import { faSignInAlt } from "@fortawesome/free-solid-svg-icons";
@@ -96,8 +97,10 @@ export default function NavBar() {
         >
           <img
             className="h-10 md:h-12 w-auto"
-            src={InstitudeInfo?.img}
+            src={optimizeImageUrl(InstitudeInfo?.img, { width: 160 })}
             alt={InstitudeInfo?.alt}
+            fetchPriority="high"
+            decoding="async"
           />
           <div className="flex flex-col justify-center">
             <h1 className="text-lg md:text-2xl hidden md:block lg:hidden max-w-[1130px] mxl:block text-header font-bold font-custom leading-tight">
@@ -139,8 +142,10 @@ export default function NavBar() {
             <section className="flex items-center gap-3">
               <img
                 className="h-10 w-auto"
-                src={InstitudeInfo?.img}
+                src={optimizeImageUrl(InstitudeInfo?.img, { width: 160 })}
                 alt={InstitudeInfo?.alt}
+                loading="lazy"
+                decoding="async"
               />
               <div>
                 <h1 className="text-base font-bold text-header">

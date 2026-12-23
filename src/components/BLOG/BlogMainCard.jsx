@@ -1,10 +1,12 @@
+import { optimizeImageUrl } from "@/lib/image-url";
+
 export default function BlogMainCard({ Data }) {
   return (
     <main className="bg-white hover:-translate-y-2 trans rounded-xl overflow-hidden shadow-sm hover:shadow-md flex flex-col justify-between">
       <section
         className="overflow-hidden h-[220px] sm:h-[250px] relative flex items-end gap-2"
         style={{
-          backgroundImage: `url(${Data?.img}`,
+          backgroundImage: `url(${optimizeImageUrl(Data?.img, { width: 900 })})`,
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
@@ -13,8 +15,10 @@ export default function BlogMainCard({ Data }) {
         <div className="flex py-2 sm:py-3 px-3 sm:px-5 bg-black/60 gap-3 sm:gap-4 max-w-full">
           <img
             className="h-8 sm:h-10 w-8 sm:w-10 rounded-full object-cover shrink-0"
-            src={Data?.profile}
+            src={optimizeImageUrl(Data?.profile, { width: 120 })}
             alt="picture"
+            loading="lazy"
+            decoding="async"
           />
           <p className="flex flex-col leading-tight shrink-0 text-white font-semibold text-xs sm:text-sm">
             {Data?.name} <span className="text-xs font-light text-white/80">{Data?.date}</span>

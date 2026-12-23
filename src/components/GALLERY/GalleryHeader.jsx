@@ -4,6 +4,7 @@ import { useContext } from "react";
 import GalleryScroll from "@/Context/GalleryScroll/GalleryScroll";
 import { Link as ScrollGallery } from "react-scroll";
 import Data from "@/data/gallery/gallery.json";
+import { optimizeImageUrl } from "@/lib/image-url";
 
 export default function GalleryHeader() {
   const { scrollTarget } = useContext(GalleryScroll);
@@ -11,7 +12,7 @@ export default function GalleryHeader() {
   return (
     <header
       style={{
-        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)), url(${Data?.bgURL})`,
+        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)), url(${optimizeImageUrl(Data?.bgURL, { width: 1600 })})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
