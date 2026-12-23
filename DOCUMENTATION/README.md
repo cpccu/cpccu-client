@@ -40,6 +40,8 @@ This is the documentation hub for `cpccu/cpccu-client`. It links every meaningfu
 | [Troubleshooting](./TROUBLESHOOTING.md) | Real project-specific problems and fixes (connection, CORS, env, OTP, sessions, deployments). |
 | [Security](./SECURITY.md) | Security architecture, `httpOnly` cookie sessions, auth enforcement, CSP/CORS/CSRF, and known debt. |
 | [Contribution Guide](./CONTRIBUTION.md) | Branching strategy and pull request workflow. |
+| [Coding Guidelines](./CODING_GUIDELINES.md) | Naming conventions, folder rules, React/RTK Query best practices, security rules, and commit standards. |
+| [Changelog](../CHANGELOG.md) | Repository version and milestone history. |
 | [CLAUDE.md](./CLAUDE.md) | Technical map for AI coding agents working in this repo. |
 
 ---
