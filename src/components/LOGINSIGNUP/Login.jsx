@@ -10,6 +10,11 @@ import {
   useLoginMutation,
   useSendPasswordResetLinkMutation,
 } from "@/features/auth/authApi";
+import {
+  isSafeAuthIdentifier,
+  isValidEmail,
+  PASSWORD_MAX_LENGTH,
+} from "@/lib/input-validation";
 import { useDispatch, useSelector } from "react-redux";
 import { setCredentials } from "@/features/auth/authSlice";
 import SuccessAlert from "../ALERT/SuccessAlert";
@@ -75,6 +80,15 @@ export default function Login() {
         variant: "warning",
         title: "Missing Credentials",
         text: "Please enter your email or Student ID and password to sign in.",
+      });
+      return;
+    }
+
+    if (!isSafeAuthIdentifier(email)) {
+      setAlertPopup({
+        variant: "warning",
+        title: "Invalid Email or Student ID",
+        text: "Please enter a valid email address or Student ID.",
       });
       return;
     }
@@ -166,6 +180,15 @@ export default function Login() {
       return;
     }
 
+    if (!isValidEmail(email)) {
+      setAlertPopup({
+        variant: "warning",
+        title: "Invalid Email Address",
+        text: "Enter a valid registered email address to receive your password reset link.",
+      });
+      return;
+    }
+
     try {
       await sendPasswordResetLink({ email: email.trim() }).unwrap();
     } catch (err) {
@@ -213,6 +236,7 @@ export default function Login() {
             id="userPass"
             placeholder="Password"
             icon={Lock}
+            maxLength={PASSWORD_MAX_LENGTH}
             data={password}
             setData={setPassword}
             autoComplete="current-password"
