@@ -5,6 +5,7 @@ import {
   getRecipientNameFontSize,
   QrPlaceholder,
 } from './certificate-frame';
+import { FONT_STACKS } from '@/app/fonts';
 
 /**
  * A decorative gold diamond divider with thin horizontal wings.
@@ -157,7 +158,7 @@ export function PlatinumAppreciation({ view, theme, signatory }) {
       theme={theme}
       style={{
         background: '#F8F8F6',
-        fontFamily: "Helvetica, Arial, 'Inria Sans', sans-serif",
+        fontFamily: FONT_STACKS.inriaHelvetica,
       }}
     >
       <img
@@ -251,8 +252,7 @@ export function PlatinumAppreciation({ view, theme, signatory }) {
         <h1
           style={{
             margin: 0,
-            fontFamily:
-              "'Cinzel', 'Playfair Display', Georgia, 'Times New Roman', serif",
+            fontFamily: FONT_STACKS.cinzelDisplay,
             fontSize: 66,
             fontWeight: 700,
             letterSpacing: '0.08em',
@@ -266,8 +266,7 @@ export function PlatinumAppreciation({ view, theme, signatory }) {
         <h2
           style={{
             margin: '6px 0 0 0',
-            fontFamily:
-              "'Cinzel', 'Playfair Display', Georgia, 'Times New Roman', serif",
+            fontFamily: FONT_STACKS.cinzelDisplay,
             fontSize: 24,
             fontWeight: 600,
             letterSpacing: '0.38em',
@@ -305,8 +304,7 @@ export function PlatinumAppreciation({ view, theme, signatory }) {
         >
           <span
             style={{
-              fontFamily:
-                "'Alex Brush', 'Great Vibes', 'Brush Script MT', cursive",
+              fontFamily: FONT_STACKS.script,
               fontSize: nameFontSize,
               fontWeight: 400,
               color: '#0B1B3D',
@@ -667,7 +665,7 @@ export function PlatinumParticipation({ view, theme, signatory }) {
       theme={theme}
       style={{
         background: '#FFFFFF',
-        fontFamily: "Helvetica, Arial, 'Inria Sans', sans-serif",
+        fontFamily: FONT_STACKS.inriaHelvetica,
       }}
     >
       <img
@@ -707,8 +705,7 @@ export function PlatinumParticipation({ view, theme, signatory }) {
         <h2
           style={{
             margin: 0,
-            fontFamily:
-              "'Cinzel', 'Playfair Display', Georgia, 'Times New Roman', serif",
+            fontFamily: FONT_STACKS.cinzelDisplay,
             fontSize: 29,
             fontWeight: 800,
             letterSpacing: '0.06em',
@@ -735,8 +732,7 @@ export function PlatinumParticipation({ view, theme, signatory }) {
         <h3
           style={{
             margin: 0,
-            fontFamily:
-              "'Cinzel', 'Playfair Display', Georgia, 'Times New Roman', serif",
+            fontFamily: FONT_STACKS.cinzelDisplay,
             fontSize: 20,
             fontWeight: 700,
             letterSpacing: '0.2em',
@@ -749,8 +745,7 @@ export function PlatinumParticipation({ view, theme, signatory }) {
         <h1
           style={{
             margin: '2px 0 0 0',
-            fontFamily:
-              "'Cinzel', 'Playfair Display', Georgia, 'Times New Roman', serif",
+            fontFamily: FONT_STACKS.cinzelDisplay,
             fontSize: 54,
             fontWeight: 800,
             letterSpacing: '0.08em',
@@ -785,8 +780,7 @@ export function PlatinumParticipation({ view, theme, signatory }) {
         >
           <span
             style={{
-              fontFamily:
-                "'Alex Brush', 'Great Vibes', 'Brush Script MT', cursive",
+              fontFamily: FONT_STACKS.script,
               fontSize: nameFontSize,
               fontWeight: 400,
               color: '#0B1B3D',
@@ -820,8 +814,7 @@ export function PlatinumParticipation({ view, theme, signatory }) {
         <p
           style={{
             margin: '6px 0 4px 0',
-            fontFamily:
-              "'Cinzel', 'Playfair Display', Georgia, 'Times New Roman', serif",
+            fontFamily: FONT_STACKS.cinzelDisplay,
             fontSize: 21,
             fontWeight: 800,
             color: '#DC2626',
@@ -1080,7 +1073,7 @@ export function PlatinumAchievement({ view, theme, signatory }) {
       theme={theme}
       style={{
         background: '#FFFFFF',
-        fontFamily: "Helvetica, Arial, 'Inria Sans', sans-serif",
+        fontFamily: FONT_STACKS.inriaHelvetica,
       }}
     >
       <img
@@ -1120,8 +1113,7 @@ export function PlatinumAchievement({ view, theme, signatory }) {
         <h2
           style={{
             margin: 0,
-            fontFamily:
-              "'Cinzel', 'Playfair Display', Georgia, 'Times New Roman', serif",
+            fontFamily: FONT_STACKS.cinzelDisplay,
             fontSize: 32,
             fontWeight: 800,
             letterSpacing: '0.06em',
@@ -1148,8 +1140,7 @@ export function PlatinumAchievement({ view, theme, signatory }) {
         <h1
           style={{
             margin: '2px 0 0 0',
-            fontFamily:
-              "'Cinzel', 'Playfair Display', Georgia, 'Times New Roman', serif",
+            fontFamily: FONT_STACKS.cinzelDisplay,
             fontSize: 34,
             fontWeight: 800,
             letterSpacing: '0.14em',
@@ -1183,8 +1174,7 @@ export function PlatinumAchievement({ view, theme, signatory }) {
         >
           <span
             style={{
-              fontFamily:
-                "'Alex Brush', 'Great Vibes', 'Brush Script MT', cursive",
+              fontFamily: FONT_STACKS.script,
               fontSize: nameFontSize,
               fontWeight: 400,
               color: '#0B1B3D',
@@ -1251,8 +1241,7 @@ export function PlatinumAchievement({ view, theme, signatory }) {
         <p
           style={{
             margin: '4px 0 4px 0',
-            fontFamily:
-              "'Cinzel', 'Playfair Display', Georgia, 'Times New Roman', serif",
+            fontFamily: FONT_STACKS.cinzelDisplay,
             fontSize: 21,
             fontWeight: 800,
             color: '#DC2626',

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { Check, X } from "lucide-react";
+import { FONT_STACKS } from "@/app/fonts";
 
 const EASE_OUT = [0.22, 1, 0.36, 1];
 
@@ -54,8 +55,7 @@ export default function SuccessAlert({ title, text, onClose }) {
             }}
             className="fixed inset-0 z-[230] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-md"
             style={{
-              fontFamily:
-                'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+              fontFamily: FONT_STACKS.sansInter,
             }}
           >
             <motion.div

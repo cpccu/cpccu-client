@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { FONT_STACKS } from "@/app/fonts";
 
 const EASE_OUT = [0.22, 1, 0.36, 1];
 const AUTO_REDIRECT_MS = 1800;
@@ -63,8 +64,7 @@ export default function LoginSuccessPopup({
             transition={{ duration: 0.2 }}
             className="fixed inset-0 z-[220] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-md"
             style={{
-              fontFamily:
-                'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+              fontFamily: FONT_STACKS.sansInter,
             }}
           >
             <motion.div

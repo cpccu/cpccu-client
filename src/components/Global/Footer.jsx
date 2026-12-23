@@ -6,6 +6,7 @@ import { faLinkedinIn } from "@fortawesome/free-brands-svg-icons";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
 import { faAngleLeft } from "@fortawesome/free-solid-svg-icons";
 import InstituteInfo from "@/data/global/institude.json";
+import { optimizeImageUrl } from "@/lib/image-url";
 import Link from "next/link";
 import { faDiscord } from "@fortawesome/free-brands-svg-icons";
 
@@ -44,9 +45,11 @@ export function FooterInfo() {
     <main className="flex flex-col gap-5 col-span-1 sm:col-span-2 md:col-span-1 lg:col-span-4">
       <section className="flex items-center gap-2">
         <img
-          className="h-14 filter grayscale"
-          src={InstituteInfo?.img}
+          className="h-14"
+          src={optimizeImageUrl(InstituteInfo?.img, { width: 160 })}
           alt={InstituteInfo?.alt}
+          loading="lazy"
+          decoding="async"
         />
         <div>
           <h1 className="text-2xl font-bold font-custom">
@@ -99,6 +102,7 @@ export function Touch() {
           <input
             className="flex-1 min-w-0 bg-header/10 placeholder:capitalize outline-none px-3 text-sm placeholder:font-semibold text-white"
             type="email"
+            maxLength={254}
             placeholder="Enter your email"
             required
           />

@@ -1,4 +1,5 @@
 import Data from "@/data/home/OurResponsibility.json";
+import { optimizeImageUrl } from "@/lib/image-url";
 
 export default function OurResponsibility() {
   return (
@@ -19,7 +20,13 @@ export function CardRes({ item }) {
   return (
     <main className="flex flex-col justify-start items-center gap-5 group">
       <div className="w-[100px] h-[100px] object-cover rounded-full overflow-hidden group-hover:-translate-y-2 trans">
-        <img className="w-full h-full" src={item?.img} alt={item?.alt} />
+        <img
+          className="w-full h-full object-cover"
+          src={optimizeImageUrl(item?.img, { width: 256 })}
+          alt={item?.alt}
+          loading="lazy"
+          decoding="async"
+        />
       </div>
       <div className="text-center">
         <h1 className="text-2xl font-bold text-gray-700 group-hover:text-header trans">

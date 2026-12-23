@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Cropper from "react-easy-crop";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { Check, Loader2, X, ZoomIn } from "lucide-react";
+import { FONT_STACKS } from "@/app/fonts";
 import { getCroppedImg } from "@/lib/cropImage";
 
 export default function ProfileImageCropModal({
@@ -153,8 +154,7 @@ export default function ProfileImageCropModal({
           transition={{ duration: 0.2 }}
           className="fixed inset-0 z-[210] flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-md"
           style={{
-            fontFamily:
-              'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+            fontFamily: FONT_STACKS.sansInter,
           }}
         >
           <motion.div

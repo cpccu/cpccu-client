@@ -179,6 +179,7 @@ export function VerifyForm({ initialCertificateId }) {
           <input
             type="text"
             value={query}
+            maxLength={120}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={currentType.placeholder}
             className="w-full bg-muted/50 border-2 border-border/60 rounded-xl pl-12 pr-4 py-4 text-base font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:bg-muted/80 focus:shadow-lg focus:shadow-primary/10 transition-all"

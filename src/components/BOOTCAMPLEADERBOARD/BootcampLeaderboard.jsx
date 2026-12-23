@@ -284,6 +284,8 @@ export default function BootcampLeaderboard() {
           <img
             src={InstitudeInfo.img}
             alt={InstitudeInfo.alt}
+            fetchPriority="high"
+            decoding="async"
             className="bootcamp-float h-24 w-24 shrink-0 rounded-full object-cover sm:h-32 sm:w-32"
             style={{
               boxShadow:
@@ -529,6 +531,8 @@ export default function BootcampLeaderboard() {
           <img
             src={InstitudeInfo.img}
             alt={InstitudeInfo.alt}
+            loading="lazy"
+            decoding="async"
             className="mx-auto mb-3 h-12 w-12 rounded-full object-cover opacity-70"
           />
           <p className="text-xs font-medium text-slate-500">

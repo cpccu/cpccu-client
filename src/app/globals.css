@@ -70,7 +70,7 @@
   --color-navy-foreground: #ffffff;
 
   /* Font */
-  --font-custom: "Inria Sans", sans-serif;
+  --font-custom: var(--font-inria-sans), "Inria Sans", sans-serif;
 
   /* Box shadow */
   --shadow-custom: 0px 0px 16px -5px rgba(59, 96, 201, 0.91);

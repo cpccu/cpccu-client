@@ -2,6 +2,7 @@
 
 import { useContext } from "react";
 import Hero from "@/data/home/Hero.json";
+import { optimizeImageUrl } from "@/lib/image-url";
 import OurMissionScroll from "@/Context/OurMessionScroll/OurMessionScroll";
 import { Link as ScrollMission } from "react-scroll";
 import { useRouter } from "next/navigation";
@@ -17,15 +18,20 @@ export default function HeroSection() {
   };
 
   return (
-    <main
-      style={{
-        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url(${Hero?.bgURL})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-      }}
-      className="padding text-white flex flex-col justify-center items-center md:items-start py-[3rem] gap-10 lg:gap-8 md:pb-[7rem] lg:pb-[16rem] cursor-default h-[calc(100svh-50px)] md:h-full"
-    >
+    <main className="relative overflow-hidden bg-slate-900 padding text-white flex flex-col justify-center items-center md:items-start py-[3rem] gap-10 lg:gap-8 md:pb-[7rem] lg:pb-[16rem] cursor-default h-[calc(100svh-50px)] md:h-full">
+      {Hero?.bgURL ? (
+        <img
+          src={optimizeImageUrl(Hero.bgURL, { width: 1600 })}
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          loading="eager"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none select-none"
+        />
+      ) : null}
+      <div aria-hidden="true" className="absolute inset-0 bg-black/70 pointer-events-none" />
+      <div className="relative z-10 flex flex-col items-center md:items-start gap-10 lg:gap-8 max-w-full">
       <section className="flex flex-col items-center md:items-start italic max-w-full">
         <h1 className="font-extrabold capitalize text-3xl sm:text-4xl md:text-[4rem] text-center md:text-left leading-tight break-words">
           {Hero?.header}
@@ -62,6 +68,7 @@ export default function HeroSection() {
         >
           {Hero?.btn2Text}
         </button>
+      </div>
       </div>
     </main>
   );
