@@ -45,7 +45,7 @@ export function FooterInfo() {
     <main className="flex flex-col gap-5 col-span-1 sm:col-span-2 md:col-span-1 lg:col-span-4">
       <section className="flex items-center gap-2">
         <img
-          className="h-14 filter grayscale"
+          className="h-14"
           src={optimizeImageUrl(InstituteInfo?.img, { width: 160 })}
           alt={InstituteInfo?.alt}
           loading="lazy"
