@@ -105,15 +105,40 @@ export function ProfileEditSkeleton() {
 
 // deriveAchievementBadges removed: only official CPCCU roles are shown in ProfileHero, no generic badges
 
+const SKILL_LEVEL_ORDER = ["Expert", "Intermediate", "Learning"];
+
+function normalizeSkillLevel(experience) {
+  const raw = typeof experience === "string" ? experience.trim() : "";
+  if (!raw) return "Intermediate";
+  const matched = SKILL_LEVEL_ORDER.find(
+    (lvl) => lvl.toLowerCase() === raw.toLowerCase()
+  );
+  return matched || raw;
+}
+
 function mapSkillsToGroups(skills = []) {
-  if (!skills.length) return [];
-  return [
-    {
-      category: "Skills",
-      skills: skills.map((s) => s.skillName),
-      level: "Intermediate",
-    },
+  if (!Array.isArray(skills) || !skills.length) return [];
+
+  const buckets = new Map();
+  for (const item of skills) {
+    const name = typeof item?.skillName === "string" ? item.skillName.trim() : "";
+    if (!name) continue;
+    const level = normalizeSkillLevel(item?.experience);
+    if (!buckets.has(level)) buckets.set(level, []);
+    const list = buckets.get(level);
+    if (!list.includes(name)) list.push(name);
+  }
+
+  const orderedLevels = [
+    ...SKILL_LEVEL_ORDER.filter((lvl) => buckets.has(lvl)),
+    ...Array.from(buckets.keys()).filter((lvl) => !SKILL_LEVEL_ORDER.includes(lvl)),
   ];
+
+  return orderedLevels.map((level) => ({
+    category: `${level} Skills`,
+    level,
+    skills: buckets.get(level),
+  }));
 }
 
 export default function Profile({ user, isOwnProfile }) {
